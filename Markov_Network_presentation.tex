@@ -1,0 +1,1661 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds, decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs, array}
+\usepackage{colortbl}
+
+\usetheme{Madrid}
+\definecolor{hcmusblue}{RGB}{0, 85, 167}
+\definecolor{tealacc}{RGB}{13, 148, 136}
+\definecolor{codebg}{RGB}{241, 245, 249}
+\definecolor{codegreen}{RGB}{22, 163, 74}
+\definecolor{codered}{RGB}{220, 38, 38}
+\definecolor{warnamber}{RGB}{217, 119, 6}
+\definecolor{slateink}{RGB}{51, 65, 85}
+
+\usecolortheme[named=hcmusblue]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded][shadow=true]
+
+\setbeamercolor{alerted text}{fg=codered}
+\setbeamercolor{block title alerted}{bg=codered, fg=white}
+\setbeamercolor{block body alerted}{bg=codered!8!white, fg=black}
+\setbeamercolor{block title example}{bg=codegreen, fg=white}
+\setbeamercolor{block body example}{bg=codegreen!8!white, fg=black}
+
+\newtcolorbox{formulabox}[1][hcmusblue]{
+    colback=codebg,
+    colframe=#1,
+    boxrule=0pt,
+    leftrule=1.2mm,
+    arc=2pt,
+    outer arc=2pt,
+    top=4pt,
+    bottom=4pt,
+    left=7pt,
+    right=7pt
+}
+
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\strike}[1]{\tikz[baseline=(X.base)]{\node[inner sep=1pt](X){$#1$};\draw[codered,line width=1.1pt](X.south west)--(X.north east);}}
+
+\title[Markov Networks]{CƠ SỞ TRÍ TUỆ NHÂN TẠO}
+\subtitle{MẠNG MARKOV (MARKOV NETWORKS)\\[0.08cm] \small Đồ thị nhân tử, Biểu diễn bất định, Lấy mẫu Gibbs \& Độc lập có điều kiện}
+\author[Vương Thành Phát (HCMUS)]{Vương Thành Phát \\[0.2cm] \small MSSV: 25122034 \\ Lớp: 25TNT1}
+\institute[]{Khoa Công nghệ Thông tin \\ Trường Đại học Khoa học Tự nhiên - ĐHQG TP.HCM}
+\date{Ngày 12 tháng 12 năm 2026}
+
+\begin{document}
+
+% =========================================================================
+% SLIDE 1: TITLE
+% =========================================================================
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =========================================================================
+% SLIDE 2: VISUAL ROADMAP
+% =========================================================================
+\begin{frame}{Lộ trình trình bày (6 Chặng)}
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=5mm and 6mm,
+    stepbox/.style={draw=hcmusblue, fill=codebg, rounded corners=4pt, text width=4.1cm, minimum height=1.85cm, align=center, font=\footnotesize, inner sep=5pt},
+    num/.style={circle, fill=hcmusblue, text=white, font=\bfseries\footnotesize, minimum size=5.8mm},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, draw=hcmusblue}
+  ]
+    \node[stepbox] (s1) {\textbf{1. Nền tảng \& Động lực}\\Ví dụ Thái--Phát--Phi--Hưng\\Từ Đồ thị ràng buộc (CSP)\\Factor Graph \& Object Tracking};
+    \node[stepbox, right=7mm of s1] (s2) {\textbf{2. Mạng Markov \& Biên}\\Chuẩn hóa $Z$ \& $\mathbb{P}(X=x)$\\Xác suất biên $\mathbb{P}(X_i=v)$\\Nghịch lý MAP vs Marginal};
+    \node[stepbox, right=7mm of s2] (s3) {\textbf{3. Ứng dụng Kinh điển}\\Mô hình Ising \& Chuyển pha\\Khử nhiễu ảnh \& Lý thuyết\\Khuôn mẫu thiết kế (Graph)};
+
+    \node[stepbox, below=10mm of s1] (s4) {\textbf{4. Lấy mẫu Gibbs (MCMC)}\\Triệt tiêu $Z$ cục bộ\\Chạy tay từng bước\\So sánh trực quan ICM vs Gibbs};
+    \node[stepbox, right=7mm of s4] (s5) {\textbf{5. Độc lập có điều kiện}\\Độc lập đồ thị $A \indep B$\\Phép điều kiện hóa (Conditioning)\\Markov Blanket \& Tách đồ thị};
+    \node[stepbox, right=7mm of s5] (s6) {\textbf{6. Hiệu quả \& Tổng kết}\\Giảm $O(d^n)$ về $O(n d^2)$\\Đối chiếu CSP -- Markov Net\\Bản đồ kiến thức trọng tâm};
+
+    \foreach \n/\nd in {1/s1, 2/s2, 3/s3, 4/s4, 5/s5, 6/s6} {
+      \node[num] at (\nd.north west) {\n};
+    }
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3.south) -- ++(0,-4mm) -| (s4.north);
+    \draw[arr] (s4) -- (s5);
+    \draw[arr] (s5) -- (s6);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% =========================================================================
+% SECTION 1: ĐỘNG LỰC & ĐỒ THỊ NHÂN TỬ
+% =========================================================================
+\section{Động lực \& Nền tảng Đồ thị nhân tử (Factor Graphs)}
+
+% SLIDE 3: COURSE PLAN & VARIABLE-BASED MODELS
+\begin{frame}{1.1 Bức tranh tổng thể AI: Từ Trạng thái sang Biến}
+  \begin{center}
+    \begin{tikzpicture}[scale=0.98]
+      \draw[-{Stealth[length=3mm, width=2mm]}, line width=1.8pt, slateink] (-6.0, 0) -- (6.0, 0);
+      \node[font=\scriptsize, slateink] at (-5.2, -0.35) {Trừu tượng thấp (Low-level)};
+      \node[font=\scriptsize, slateink] at (5.1, -0.35) {Trừu tượng cao (High-level)};
+
+      \node[font=\small\bfseries, text=codered] at (-4.5, 0.45) {Reflex};
+      \node[font=\small\bfseries, text=codegreen] at (-2.15, 0.45) {States};
+      \node[font=\small\bfseries, text=hcmusblue] at (1.95, 0.45) {Variables};
+      \node[font=\small\bfseries, text=purple] at (4.85, 0.45) {Logic};
+
+      \node[font=\scriptsize, text=codegreen!80!black] at (-2.15, 1.95) {Search (BFS, DFS, UCS, A*)};
+      \node[font=\scriptsize, text=codegreen!80!black] at (-2.15, 1.45) {Markov Decision Processes};
+      \node[font=\scriptsize, text=codegreen!80!black] at (-2.15, 0.95) {Adversarial Games};
+
+      \node[font=\scriptsize\bfseries, text=tealacc!85!black] (cspn) at (1.95, 2.05) {1. Constraint Satisfaction (CSPs)};
+      \node[draw=codered, line width=1.4pt, rounded corners=3pt, fill=codered!8, font=\footnotesize\bfseries, text=codered, inner sep=3.5pt] (mnn) at (1.95, 1.38) {2. Markov Networks};
+      \node[font=\scriptsize, text=slateink!75] at (1.95, 0.78) {3. Mô hình đồ thị tiếp theo};
+      \draw[-{Stealth[length=1.8mm]}, thick, tealacc!85!black] (0.55, 2.05) to[bend right=35] (0.55, 1.38);
+
+      \node[font=\small\bfseries, text=warnamber] at (0, -0.85) {Machine Learning (Học tham số từ dữ liệu)};
+    \end{tikzpicture}
+  \end{center}
+  \vspace{0.05cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Mô hình dựa trên Trạng thái (State-based)}
+        \footnotesize Trạng thái là ``hộp đen'' nguyên khối; tìm \textbf{chuỗi hành động} tối ưu từ đầu đến đích.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Từ Đồ thị ràng buộc (CSPs) sang Mạng Markov}
+        \footnotesize Trạng thái phân rã thành $X = (X_1, \dots, X_n)$; nối tiếp \textbf{Đồ thị có ràng buộc}, Mạng Markov gắn thêm \textbf{Xác suất} lên \textbf{Factor Graph}.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 4: 4 STUDENTS CONSTRAINT GRAPH (THÁI - PHÁT - PHI - HƯNG)
+\begin{frame}{1.2 Dẫn nhập: Đồ thị ràng buộc Nhóm học (Thái, Phát, Phi, Hưng)}
+  \begin{columns}[c]
+    \begin{column}{0.43\textwidth}
+      \begin{center}
+        \textbf{\footnotesize Đồ thị ràng buộc tương tác nhóm}\\[0.14cm]
+        \begin{tikzpicture}[scale=0.88,
+          stu/.style={circle, draw=hcmusblue, fill=hcmusblue!10, line width=1.2pt, minimum size=0.98cm, font=\small\bfseries},
+          edgeon/.style={very thick, slateink},
+          edgeoff/.style={dashed, codered, line width=1.0pt}
+        ]
+          \node[stu] (T) at (0, 1.65) {Thái};
+          \node[stu] (P) at (1.9, 0) {Phát};
+          \node[stu] (Ph) at (0, -1.65) {Phi};
+          \node[stu] (H) at (-1.9, 0) {Hưng};
+
+          \draw[edgeon] (T) -- node[midway, sloped, above, font=\tiny\bfseries, text=tealacc!85!black] {học chung} (P);
+          \draw[edgeon] (P) -- node[midway, sloped, below, font=\tiny\bfseries, text=tealacc!85!black] {học chung} (Ph);
+          \draw[edgeon] (Ph) -- node[midway, sloped, below, font=\tiny\bfseries, text=tealacc!85!black] {học chung} (H);
+          \draw[edgeon] (H) -- node[midway, sloped, above, font=\tiny\bfseries, text=tealacc!85!black] {học chung} (T);
+
+          \draw[edgeoff] (T) -- (Ph) node[midway, fill=white, inner sep=1.5pt, font=\scriptsize\bfseries, text=codered] {$\times$};
+          \draw[edgeoff] (H) -- (P) node[midway, fill=white, inner sep=1.5pt, font=\scriptsize\bfseries, text=codered] {$\times$};
+        \end{tikzpicture}\\[0.12cm]
+        {\scriptsize \textit{Mỗi biến $\in \{0, 1\}$ ($0$: hiểu đúng, $1$: hiểu sai kiến thức)}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \begin{block}{Góc nhìn Đồ thị có ràng buộc (CSP)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Biến \& Miền:} 4 bạn Thái, Phát, Phi, Hưng $\in \{0, 1\}$.
+          \item \textbf{Cạnh ràng buộc trực tiếp:} Các cặp học chung (Thái, Phát), (Phát, Phi), (Phi, Hưng), (Hưng, Thái) có xu hướng đồng thuận ($x_i = x_j$).
+          \item \textcolor{codered}{\textbf{Không nối cạnh trực tiếp:}} $\text{Thái} \not\leftrightarrow \text{Phi}$ và $\text{Phát} \not\leftrightarrow \text{Hưng}$ (chỉ liên thông gián tiếp qua 2 bạn nối cầu).
+        \end{itemize}
+      \end{block}
+      \vspace{0.08cm}
+      \begin{formulabox}[hcmusblue]
+        \footnotesize
+        \textbf{Giới hạn của ràng buộc cứng:}
+        \begin{itemize}\setlength\itemsep{1pt}
+          \item Ảnh hưởng là \textbf{đối xứng hai chiều} và \textbf{mềm dẻo} (học chung vẫn có thể lệch pha, chỉ là ít xảy ra hơn).
+          \item Cần mở rộng từ $\{0,1\}$ sang \textbf{trọng số tương thích} và \textbf{xác suất}!
+        \end{itemize}
+      \end{formulabox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 5: FROM CONSTRAINT GRAPH TO FACTOR GRAPH & MARKOV NETWORK
+\begin{frame}{1.3 Từ Đồ thị Ràng buộc (CSP) sang Đồ thị Nhân tử \& Mạng Markov}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+        \textbf{\footnotesize Chuyển thành Factor Graph (Nhân tử tường minh)}\\[0.04cm]
+        \begin{tikzpicture}[scale=0.65,
+          stu/.style={circle, draw=hcmusblue, fill=hcmusblue!10, line width=1.1pt, minimum size=0.78cm, font=\scriptsize\bfseries},
+          fac/.style={rectangle, draw=warnamber, fill=warnamber!22, thick, minimum size=0.34cm, font=\tiny\bfseries}
+        ]
+          \node[stu] (T) at (0, 1.65) {Thái};
+          \node[stu] (P) at (1.95, 0) {Phát};
+          \node[stu] (Ph) at (0, -1.65) {Phi};
+          \node[stu] (H) at (-1.95, 0) {Hưng};
+
+          \node[fac] (f1) at (1.02, 0.86) {$f_1$};
+          \node[fac] (f2) at (1.02, -0.86) {$f_2$};
+          \node[fac] (f3) at (-1.02, -0.86) {$f_3$};
+          \node[fac] (f4) at (-1.02, 0.86) {$f_4$};
+
+          \draw[thick, slateink] (T)--(f1)--(P)--(f2)--(Ph)--(f3)--(H)--(f4)--(T);
+        \end{tikzpicture}\\[0.06cm]
+        \scriptsize
+        \renewcommand{\arraystretch}{1.1}
+        \resizebox{0.96\linewidth}{!}{%
+        \begin{tabular}{ccc}
+          \toprule
+          Cặp kề $(x_i, x_j)$ & CSP cứng & Nhân tử mềm $f_k(x_i, x_j)$ \\
+          \midrule
+          \rowcolor{codegreen!14} $(0,0)$ hoặc $(1,1)$ & $1$ (Thỏa) & $\mathbf{10}$ (Rất đồng thuận) \\
+          \rowcolor{codered!8} $(0,1)$ hoặc $(1,0)$ & $0$ (Cấm) & $\mathbf{1}$ (Ít hợp hơn) \\
+          \bottomrule
+        \end{tabular}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{block}{1. Góc nhìn Đồ thị ràng buộc (CSP)}
+        \scriptsize
+        $\bullet$ Trọng số tổ hợp: $\mathrm{Weight}(x) = f_1 \cdot f_2 \cdot f_3 \cdot f_4$.\\[2pt]
+        $\bullet$ CSP chỉ tìm \textbf{1 phép gán cực đại} $\arg\max_x \mathrm{Weight}(x)$, chưa trả lời được xác suất từng bạn hiểu đúng hay sai.
+      \end{block}
+      \vspace{0.08cm}
+      \begin{exampleblock}{2. Mở rộng thành Mạng Markov}
+        \scriptsize
+        $\bullet$ Giữ nguyên đồ thị vô hướng có ràng buộc trên $4$ bạn, chuẩn hóa qua $Z$:
+        \begin{center}
+          \vspace{-2pt}
+          $\mathbb{P}(\text{Thái}, \text{Phát}, \text{Phi}, \text{Hưng}) = \dfrac{1}{Z} \prod_{k=1}^4 f_k$
+          \vspace{-2pt}
+        \end{center}
+        $\bullet$ Đo lường đầy đủ \textbf{độ bất định} (vd. $\mathbb{P}(\text{Phát}=0)$) ngay cả khi đồ thị \textbf{có chu trình}!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+  \vspace{0.06cm}
+  \begin{formulabox}[codegreen]
+    \scriptsize\centering
+    \textbf{Kết luận:} Mạng Markov nối tiếp trực tiếp \textbf{Đồ thị có ràng buộc (CSPs)} $\to$ \textbf{Factor Graph} + \textbf{Xác suất}!
+  \end{formulabox}
+\end{frame}
+
+% SLIDE 6: FACTOR GRAPHS SYNTAX
+\begin{frame}{1.4 Đồ thị nhân tử (Factor Graphs): Cú pháp \& Thành phần}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!10, thick, minimum size=0.98cm, font=\small\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=codebg, thick, minimum size=0.52cm, font=\footnotesize\bfseries}
+        ]
+          \node[var] (x1) at (-2.0, 1.2) {$X_1$};
+          \node[var] (x2) at (0.0, 1.2) {$X_2$};
+          \node[var] (x3) at (2.0, 1.2) {$X_3$};
+
+          \node[fac, fill=tealacc!18, draw=tealacc] (f1) at (-2.5, -0.4) {$f_1$};
+          \node[fac, fill=warnamber!18, draw=warnamber] (f2) at (-1.0, -0.4) {$f_2$};
+          \node[fac, fill=warnamber!18, draw=warnamber] (f3) at (1.0, -0.4) {$f_3$};
+          \node[fac, fill=tealacc!18, draw=tealacc] (f4) at (2.5, -0.4) {$f_4$};
+
+          \draw[thick, slateink] (x1) -- (f1);
+          \draw[thick, slateink] (x1) -- (f2);
+          \draw[thick, slateink] (x2) -- (f2);
+          \draw[thick, slateink] (x2) -- (f3);
+          \draw[thick, slateink] (x3) -- (f3);
+          \draw[thick, slateink] (x3) -- (f4);
+
+          \node[font=\scriptsize, text=tealacc!85!black] at (-2.5, -0.95) {1 ngôi};
+          \node[font=\scriptsize, text=warnamber!85!black] at (-1.0, -0.95) {2 ngôi};
+          \node[font=\scriptsize, text=warnamber!85!black] at (1.0, -0.95) {2 ngôi};
+          \node[font=\scriptsize, text=tealacc!85!black] at (2.5, -0.95) {1 ngôi};
+        \end{tikzpicture}\\[0.15cm]
+        {\scriptsize \textit{Đồ thị hai phía (Bipartite): Đỉnh tròn (Biến) -- Đỉnh vuông (Nhân tử)}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Định nghĩa: Factor Graph}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Tập biến:} $X = (X_1, \dots, X_n)$, mỗi $X_i \in \mathrm{Domain}_i$.
+          \item \textbf{Tập nhân tử:} $f_1, \dots, f_m$, với mỗi $f_j(X) \ge 0$.
+          \item \textbf{Phạm vi (Scope):} Tập con các biến nối trực tiếp với $f_j$ (ví dụ $f_2(X_1, X_2)$ có bậc / arity $= 2$).
+        \end{itemize}
+      \end{block}
+      \vspace{0.12cm}
+      \begin{formulabox}[hcmusblue]
+        \footnotesize
+        \textbf{Hai loại nhân tử phổ biến:}
+        \begin{itemize}
+          \item \textbf{Ràng buộc cứng:} $f_j(x) \in \{0, 1\}$ (Cấm $=0$, Cho phép $=1$).
+          \item \textbf{Ràng buộc mềm (Ưu tiên):} $f_j(x) \ge 0$ (Đo mức độ ``tốt'' / tương thích giữa các biến).
+        \end{itemize}
+      \end{formulabox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 7: MRF CLIQUES VS FACTOR GRAPHS
+\begin{frame}{1.5 Đồ thị vô hướng (MRF) vs. Đồ thị nhân tử (Factor Graph)}
+  \begin{columns}[c]
+    \begin{column}{0.32\textwidth}
+      \begin{center}
+        \textbf{\footnotesize MRF truyền thống (Clique)}\\[0.15cm]
+        \begin{tikzpicture}[
+          var/.style={circle, draw=codered, fill=codered!8, thick, minimum size=0.82cm, font=\footnotesize\bfseries}
+        ]
+          \node[var] (a) at (0, 1.4) {$X_1$};
+          \node[var] (b) at (-1.1, 0) {$X_2$};
+          \node[var] (c) at (1.1, 0) {$X_3$};
+          \draw[very thick, slateink] (a) -- (b) -- (c) -- (a);
+        \end{tikzpicture}\\[0.15cm]
+        {\scriptsize \textcolor{codered}{\textbf{Mơ hồ cấu trúc!}}\\1 nhân tử 3 ngôi hay 3 nhân tử đôi?}
+      \end{center}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \begin{center}
+        \textbf{\footnotesize Factor Graph A (Bậc 3)}\\[0.15cm]
+        \begin{tikzpicture}[
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.82cm, font=\footnotesize\bfseries},
+          fac/.style={rectangle, draw=codegreen, fill=codegreen!15, thick, minimum size=0.45cm, font=\scriptsize\bfseries}
+        ]
+          \node[var] (a) at (0, 1.4) {$X_1$};
+          \node[var] (b) at (-1.1, 0) {$X_2$};
+          \node[var] (c) at (1.1, 0) {$X_3$};
+          \node[fac] (f) at (0, 0.52) {$f_{123}$};
+          \draw[thick, slateink] (a) -- (f);
+          \draw[thick, slateink] (b) -- (f);
+          \draw[thick, slateink] (c) -- (f);
+        \end{tikzpicture}\\[0.15cm]
+        {\scriptsize $f_{123}(X_1, X_2, X_3)$\\(1 bảng $d^3$ phần tử)}
+      \end{center}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \begin{center}
+        \textbf{\footnotesize Factor Graph B (3 cặp đôi)}\\[0.15cm]
+        \begin{tikzpicture}[
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.82cm, font=\footnotesize\bfseries},
+          fac/.style={rectangle, draw=codegreen, fill=codegreen!15, thick, minimum size=0.42cm, font=\scriptsize\bfseries}
+        ]
+          \node[var] (a) at (0, 1.4) {$X_1$};
+          \node[var] (b) at (-1.1, 0) {$X_2$};
+          \node[var] (c) at (1.1, 0) {$X_3$};
+          \node[fac] (f12) at (-0.65, 0.78) {$f_{12}$};
+          \node[fac] (f23) at (0, -0.05) {$f_{23}$};
+          \node[fac] (f13) at (0.65, 0.78) {$f_{13}$};
+          \draw[thick, slateink] (a) -- (f12) -- (b) -- (f23) -- (c) -- (f13) -- (a);
+        \end{tikzpicture}\\[0.15cm]
+        {\scriptsize $f_{12}(X_1,X_2) f_{23}(X_2,X_3) f_{13}(X_1,X_3)$\\(3 bảng $d^2$ phần tử)}
+      \end{center}
+    \end{column}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{formulabox}[codegreen]
+    \footnotesize
+    \textbf{Lưu ý thuật ngữ:} Mạng Markov còn gọi là \textbf{Trường ngẫu nhiên Markov (Markov Random Field -- MRF)}. Ta thống nhất biểu diễn bằng \textbf{Factor Graph} để mọi nhân tử tương tác đều tường minh 100\%.
+  \end{formulabox}
+\end{frame}
+
+% SLIDE 8: ASSIGNMENT WEIGHT
+\begin{frame}{1.6 Trọng số phép gán (Assignment Weight)}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \begin{formulabox}[hcmusblue]
+        \textbf{Định nghĩa: Trọng số phép gán đầy đủ}\\
+        Mỗi phép gán $x = (x_1, \dots, x_n)$ có trọng số không âm:
+        \[
+          \mathrm{Weight}(x) = \prod_{j=1}^{m} f_j(x) \ge 0
+        \]
+      \end{formulabox}
+      \vspace{0.15cm}
+      \begin{block}{Ý nghĩa của phép nhân $\prod$}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Phủ quyết tuyệt đối:} Chỉ cần một nhân tử $f_j(x) = 0 \implies \mathrm{Weight}(x) = 0$.
+          \item \textbf{Tích lũy độ hợp lý:} Các nhân tử cục bộ đồng thuận cao $\implies \mathrm{Weight}(x)$ lớn.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \textbf{\footnotesize Minh họa nhanh với 2 biến màu $\{\text{R}, \text{B}\}$}\\[0.15cm]
+      \begin{tikzpicture}[
+        var/.style={circle, draw=hcmusblue, fill=white, thick, minimum size=0.75cm, font=\footnotesize\bfseries},
+        fac/.style={rectangle, draw=slateink, fill=codebg, thick, minimum size=0.4cm, font=\scriptsize\bfseries}
+      ]
+        \node[fac] (f1) at (-2.1, 0) {$f_1$};
+        \node[var] (x1) at (-0.9, 0) {$X_1$};
+        \node[fac] (f2) at (0.3, 0) {$f_2$};
+        \node[var] (x2) at (1.5, 0) {$X_2$};
+        \draw[thick] (f1) -- (x1) -- (f2) -- (x2);
+      \end{tikzpicture}\\[0.18cm]
+      \scriptsize
+      \renewcommand{\arraystretch}{1.2}
+      \begin{tabular}{ccccc}
+        \toprule
+        $x_1$ & $x_2$ & $f_1(x_1)$ & $f_2(x_1,x_2)$ & $\mathrm{Weight}(x) = f_1 \cdot f_2$ \\
+        \midrule
+        R & R & 2 & $[x_1 \neq x_2] = 0$ & $2 \times 0 = \mathbf{\textcolor{codered}{0}}$ \\
+        \rowcolor{codegreen!15}
+        \textbf{R} & \textbf{B} & \textbf{2} & $[x_1 \neq x_2] = \mathbf{1}$ & $2 \times 1 = \mathbf{\textcolor{codegreen}{2}}$ \\
+        B & R & 1 & $[x_1 \neq x_2] = 1$ & $1 \times 1 = \mathbf{1}$ \\
+        B & B & 1 & $[x_1 \neq x_2] = 0$ & $1 \times 0 = \mathbf{\textcolor{codered}{0}}$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 9: OBJECT TRACKING MODELING
+\begin{frame}{1.7 Bài toán dẫn nhập: Theo dõi đối tượng (Object Tracking)}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.95cm, font=\small\bfseries},
+          tfac/.style={rectangle, draw=warnamber, fill=warnamber!18, thick, minimum size=0.4cm, font=\scriptsize\bfseries},
+          ofac/.style={rectangle, draw=codegreen, fill=codegreen!18, thick, minimum size=0.4cm, font=\scriptsize\bfseries}
+        ]
+          \node[var] (x1) at (-1.9, 1.0) {$X_1$};
+          \node[var] (x2) at (0.0, 1.0) {$X_2$};
+          \node[var] (x3) at (1.9, 1.0) {$X_3$};
+
+          \node[tfac] (t1) at (-0.95, 1.0) {$t_1$};
+          \node[tfac] (t2) at (0.95, 1.0) {$t_2$};
+
+          \node[ofac] (o1) at (-1.9, -0.2) {$o_1$};
+          \node[ofac] (o2) at (0.0, -0.2) {$o_2$};
+          \node[ofac] (o3) at (1.9, -0.2) {$o_3$};
+
+          \node[font=\footnotesize\bfseries, text=codegreen!80!black] at (-1.9, -0.82) {Đo: 0};
+          \node[font=\footnotesize\bfseries, text=codegreen!80!black] at (0.0, -0.82) {Đo: 2};
+          \node[font=\footnotesize\bfseries, text=codegreen!80!black] at (1.9, -0.82) {Đo: 2};
+
+          \draw[thick] (x1) -- (t1) -- (x2) -- (t2) -- (x3);
+          \draw[thick] (x1) -- (o1);
+          \draw[thick] (x2) -- (o2);
+          \draw[thick] (x3) -- (o3);
+        \end{tikzpicture}
+      \end{center}
+      \vspace{0.05cm}
+      \begin{formulabox}[slateink]
+        \scriptsize
+        \textbf{Thiết lập bài toán:}
+        \begin{itemize}
+          \item Vị trí thật tại thời điểm $i \in \{1, 2, 3\}$: $X_i \in \{0, 1, 2\}$.
+          \item Số đo cảm biến bị nhiễu lần lượt là: $\mathbf{0, 2, 2}$.
+        \end{itemize}
+      \end{formulabox}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{exampleblock}{1. Nhân tử quan sát $o_i(x_i)$ (Bằng chứng)}
+        \footnotesize Khuyến khích vị trí $X_i$ nằm gần giá trị cảm biến đo được tại bước $i$: $o_i(x_i) = \max(0, 2 - |x_i - s_i|)$.
+      \end{exampleblock}
+      \vspace{0.08cm}
+      \begin{block}{2. Nhân tử chuyển tiếp $t_i(x_i, x_{i+1})$ (Độ mượt)}
+        \footnotesize Vật thể không nhảy cóc quá xa giữa 2 bước liên tiếp: $t_i(x_i, x_{i+1}) = \max(0, 2 - |x_i - x_{i+1}|)$.
+      \end{block}
+      \vspace{0.1cm}
+      \centering\scriptsize
+      \begin{tabular}{cc}
+        \toprule
+        $x_1$ & $o_1(x_1)$ \\
+        \midrule
+        0 & 2 \\ 1 & 1 \\ 2 & 0 \\
+        \bottomrule
+      \end{tabular}\quad
+      \begin{tabular}{cc}
+        \toprule
+        $x_2, x_3$ & $o_2, o_3$ \\
+        \midrule
+        0 & 0 \\ 1 & 1 \\ 2 & 2 \\
+        \bottomrule
+      \end{tabular}\quad
+      \begin{tabular}{cc}
+        \toprule
+        $|x_i - x_{i+1}|$ & $t_i$ \\
+        \midrule
+        0 & 2 \\ 1 & 1 \\ 2 & 0 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 10: OBJECT TRACKING WEIGHT TRACE & CSP LIMITATION
+\begin{frame}{1.8 Tính tay Trọng số Object Tracking \& Hạn chế của CSP}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \centering
+      {\footnotesize $\mathrm{Weight}(x) = o_1(x_1) \cdot t_1(x_1, x_2) \cdot o_2(x_2) \cdot t_2(x_2, x_3) \cdot o_3(x_3)$}\\[0.15cm]
+      \scriptsize
+      \renewcommand{\arraystretch}{1.22}
+      \begin{tabular}{ccc l c}
+        \toprule
+        $x_1$ & $x_2$ & $x_3$ & \textbf{Phép tính $o_1 \cdot t_1 \cdot o_2 \cdot t_2 \cdot o_3$} & $\mathbf{Weight}(x)$ \\
+        \midrule
+        \textcolor{slateink}{0} & \textcolor{slateink}{2} & \textcolor{slateink}{2} & \textcolor{slateink}{$2 \cdot \mathbf{\textcolor{codered}{0}} \cdot 2 \cdot 2 \cdot 2$ (nhảy quá xa $0 \to 2$)} & \textcolor{codered}{\textbf{0}} \\
+        0 & 1 & 1 & $2 \cdot 1 \cdot 1 \cdot 2 \cdot 1$ & \textbf{4} \\
+        0 & 1 & 2 & $2 \cdot 1 \cdot 1 \cdot 1 \cdot 2$ & \textbf{4} \\
+        1 & 1 & 1 & $1 \cdot 2 \cdot 1 \cdot 2 \cdot 1$ & \textbf{4} \\
+        1 & 1 & 2 & $1 \cdot 2 \cdot 1 \cdot 1 \cdot 2$ & \textbf{4} \\
+        1 & 2 & 1 & $1 \cdot 1 \cdot 2 \cdot 1 \cdot 1$ & \textbf{2} \\
+        \rowcolor{warnamber!20}
+        \textbf{1} & \textbf{2} & \textbf{2} & $1 \cdot 1 \cdot 2 \cdot 2 \cdot 2$ & \textbf{8} \\
+        \bottomrule
+      \end{tabular}\\[0.1cm]
+      {\tiny (21/27 tổ hợp còn lại có $x_1=2$, $x_2=0$, $x_3=0$ hoặc $|x_i - x_{i+1}|=2$ nên đều có $\mathrm{Weight}=0$)}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Góc nhìn CSP: Tìm cực đại}
+        \footnotesize
+        \[
+          x^* = \arg\max_x \mathrm{Weight}(x) = (1, 2, 2)
+        \]
+        Đạt trọng số lớn nhất $\mathrm{Weight} = 8$.
+      \end{block}
+      \vspace{0.12cm}
+      \begin{alertblock}{Vấn đề: Đánh mất độ bất định!}
+        \footnotesize
+        \begin{itemize}
+          \item Chỉ trả về duy nhất $(1, 2, 2)$ sẽ bỏ qua 5 quỹ đạo hợp lý khác!
+          \item $(1, 2, 2)$ chắc chắn đến mức nào? $90\%$ hay chỉ $30\%$? $\to$ \textbf{Cần Xác suất!}
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SECTION 2: ĐỊNH NGHĨA MẠNG MARKOV & XÁC SUẤT BIÊN
+% =========================================================================
+\section{Định nghĩa Mạng Markov \& Suy diễn Xác suất biên}
+
+% SLIDE 9: FORMAL DEFINITION OF MARKOV NETWORK
+\begin{frame}{2.1 Định nghĩa chính thức Mạng Markov (Markov Network)}
+  \begin{formulabox}[hcmusblue]
+    \textbf{Định nghĩa:} Mạng Markov là một đồ thị nhân tử xác định \textbf{phân phối xác suất đồng thời} trên các biến ngẫu nhiên $X = (X_1, \dots, X_n)$:
+    \[
+      \mathbb{P}(X = x) = \frac{\mathrm{Weight}(x)}{Z} = \frac{1}{Z} \prod_{j=1}^{m} f_j(x), \qquad \text{trong đó } Z = \sum_{x'} \mathrm{Weight}(x')
+    \]
+  \end{formulabox}
+  \vspace{0.2cm}
+  \begin{center}
+    \begin{tikzpicture}[
+      pbox/.style={draw=hcmusblue, fill=codebg, rounded corners=4pt, minimum height=1.15cm, text width=3.15cm, align=center, font=\footnotesize},
+      arr/.style={-{Stealth[length=2.5mm]}, very thick, draw=hcmusblue}
+    ]
+      \node[pbox] (b1) {\textbf{1. Nhân tử cục bộ}\\$f_1(x), \dots, f_m(x) \ge 0$};
+      \node[pbox, right=1.45cm of b1] (b2) {\textbf{2. Trọng số gán}\\$\mathrm{Weight}(x) = \prod_j f_j(x)$};
+      \node[pbox, fill=codegreen!12, draw=codegreen, right=1.45cm of b2] (b3) {\textbf{3. Phân phối chuẩn hóa}\\$\mathbb{P}(X=x) \in [0,1], \sum \mathbb{P}=1$};
+
+      \draw[arr] (b1) -- node[above, font=\scriptsize\bfseries] {Nhân tích} (b2);
+      \draw[arr, draw=codegreen] (b2) -- node[above, font=\scriptsize\bfseries, text=codegreen!80!black] {Chia cho $Z$} (b3);
+    \end{tikzpicture}
+  \end{center}
+  \vspace{0.08cm}
+  {\footnotesize \textbf{Hằng số chuẩn hóa $Z$} (còn gọi là \textit{Hàm phân hoạch -- Partition Function}) đảm bảo tổng xác suất trên mọi cấu hình khả dĩ bằng đúng $1$.}
+\end{frame}
+
+% SLIDE 10: JOINT DISTRIBUTION OF OBJECT TRACKING
+\begin{frame}{2.2 Phân phối đồng thời của Object Tracking ($Z = 26$)}
+  \begin{center}
+    \includegraphics[height=4.3cm]{figures/object_tracking_joint.png}
+  \end{center}
+  \vspace{-0.1cm}
+  \begin{formulabox}[warnamber]
+    \footnotesize
+    \centering
+    $Z = 4 + 4 + 4 + 4 + 2 + 8 = \mathbf{26}$ \quad $\Longrightarrow$ \quad Phép gán cực đại $(1, 2, 2)$ chỉ chiếm $\mathbf{8/26 \approx 30.8\%}$ tổng xác suất! (Gần $70\%$ rơi vào các quỹ đạo khác).
+  \end{formulabox}
+\end{frame}
+
+% SLIDE 11: MARGINAL PROBABILITIES DEFINITION
+\begin{frame}{2.3 Xác suất biên (Marginal Probabilities): Truy vấn cục bộ}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \begin{formulabox}[codegreen]
+        \textbf{Định nghĩa: Xác suất biên của $X_i = v$}
+        \[
+          \mathbb{P}(X_i = v) = \sum_{x : x_i = v} \mathbb{P}(X = x)
+        \]
+      \end{formulabox}
+      \vspace{0.15cm}
+      \begin{block}{Ý nghĩa xác suất (Summing out)}
+        \footnotesize
+        \begin{itemize}
+          \item Chỉ hỏi về \textbf{một biến đơn lẻ} $X_i$ (ví dụ: vị trí tại $t=2$), cộng gộp qua mọi giá trị của các biến ẩn $X_{-i}$.
+          \item Dù không chỉ định giá trị cho $X_{-i}$, chúng \textbf{vẫn ảnh hưởng gián tiếp} tới $X_i$ thông qua tích các nhân tử trong $\mathrm{Weight}(x)$!
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \textbf{\footnotesize Cộng gộp biên cho biến $X_2$}\\[0.15cm]
+      \scriptsize
+      \renewcommand{\arraystretch}{1.22}
+      \begin{tabular}{ccccc}
+        \toprule
+        $x_1$ & $\mathbf{x_2}$ & $x_3$ & $\mathrm{Weight}$ & $\mathbb{P}(X=x)$ \\
+        \midrule
+        \rowcolor{hcmusblue!12} 0 & \textbf{\textcolor{hcmusblue}{1}} & 1 & 4 & $4/26 \approx 0.15$ \\
+        \rowcolor{hcmusblue!12} 0 & \textbf{\textcolor{hcmusblue}{1}} & 2 & 4 & $4/26 \approx 0.15$ \\
+        \rowcolor{hcmusblue!12} 1 & \textbf{\textcolor{hcmusblue}{1}} & 1 & 4 & $4/26 \approx 0.15$ \\
+        \rowcolor{hcmusblue!12} 1 & \textbf{\textcolor{hcmusblue}{1}} & 2 & 4 & $4/26 \approx 0.15$ \\
+        \midrule
+        \rowcolor{warnamber!15} 1 & \textbf{\textcolor{warnamber}{2}} & 1 & 2 & $2/26 \approx 0.08$ \\
+        \rowcolor{warnamber!15} 1 & \textbf{\textcolor{warnamber}{2}} & 2 & 8 & $8/26 \approx 0.31$ \\
+        \bottomrule
+      \end{tabular}\\[0.18cm]
+      {\footnotesize
+        $\textcolor{hcmusblue}{\mathbf{\mathbb{P}(X_2 = 1) = 16/26 \approx 0.62}}$\\[2pt]
+        $\textcolor{warnamber}{\mathbf{\mathbb{P}(X_2 = 2) = 10/26 \approx 0.38}}$
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 14: STRENGTH IN NUMBERS PARADOX (ZOOMED)
+\begin{frame}{2.4 Hiện tượng ``Sức mạnh số đông'' (MAP vs. Marginal)}
+  \begin{center}
+    \includegraphics[width=0.96\textwidth, height=4.95cm, keepaspectratio]{figures/object_tracking_plot.png}
+  \end{center}
+  \vspace{-0.05cm}
+  \begin{formulabox}[codered]
+    \footnotesize\centering
+    \textbf{MAP toàn quỹ đạo:} $(1, \mathbf{2}, 2)$ ($30.8\%$) \quad $\neq$ \quad \textbf{Xác suất biên tại $t=2$:} $\mathbf{X_2 = 1}$ ($61.5\% > 38.5\%$ nhờ 4 quỹ đạo gộp lại!)
+  \end{formulabox}
+\end{frame}
+
+% SLIDE 15: COMPARISON CSP vs MARKOV NET (NO BAYES NET, CLEAN CONTRAST)
+\begin{frame}{2.5 Đối chiếu: Đồ thị ràng buộc (CSP) vs. Mạng Markov (MRF)}
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.55}
+    \resizebox{0.96\linewidth}{!}{%
+    \begin{tabular}{p{3.4cm} p{4.7cm} p{5.1cm}}
+      \toprule
+      \textbf{Đặc trưng} & \textbf{CSP (Đồ thị có ràng buộc)} & \textbf{\textcolor{hcmusblue}{Markov Network (MRF)}} \\
+      \midrule
+      \textbf{Đối tượng biến} & Biến quyết định (Variables) & \textbf{Biến ngẫu nhiên} (Random Variables) \\
+      \textbf{Cấu trúc đồ thị} & Đồ thị vô hướng / Factor Graph & \textbf{Đồ thị vô hướng / Factor Graph} \\
+      \textbf{Đại lượng cục bộ} & Ràng buộc cứng $\{0,1\}$ / mềm $f_j \ge 0$ & Nhân tử không âm $f_j(X) \ge 0$ (độ tương thích) \\
+      \textbf{Chuẩn hóa $Z$} & Không chuẩn hóa (chỉ giữ trọng số) & Chia cho $Z = \sum_{x'} \mathrm{Weight}(x')$ để tổng $= 1$ \\
+      \textbf{Mục tiêu / Truy vấn} & Tìm 1 phép gán $\arg\max_x \mathrm{Weight}(x)$ & Tính phân phối \& \textbf{Xác suất biên} $\mathbb{P}(X_i = v)$ \\
+      \textbf{Thuật toán tiêu biểu} & Backtracking, AC-3, Local Search (ICM) & Cộng gộp biên, Gibbs Sampling (MCMC), Conditioning \\
+      \bottomrule
+    \end{tabular}}
+  \end{center}
+\end{frame}
+
+% =========================================================================
+% SECTION 3: ỨNG DỤNG KINH ĐIỂN
+% =========================================================================
+\section{Các Ứng dụng Kinh điển của Mạng Markov}
+
+% SLIDE 16: ISING MODEL FORMULATION + FERROMAGNETISM IMAGE
+\begin{frame}{3.1 Ứng dụng 1: Mô hình Ising \& Hiện tượng Sắt từ (1920s)}
+  \begin{columns}[c]
+    \begin{column}{0.43\textwidth}
+      \begin{center}
+        \includegraphics[height=2.35cm]{figures/horseshoe_magnet.jpg}\\[-0.02cm]
+        {\tiny \textit{Hiện tượng sắt từ: các mạt sắt tự sắp xếp theo từ trường}}\\[0.12cm]
+        \begin{tikzpicture}[scale=0.68,
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.56cm, font=\tiny\bfseries},
+          fac/.style={rectangle, draw=warnamber, fill=warnamber!20, thick, minimum size=0.18cm, inner sep=0pt}
+        ]
+          \node[var] (n00) at (0,0) {$+1$};
+          \node[var] (n01) at (1.25,0) {$+1$};
+          \node[var, fill=codered!12, draw=codered] (n02) at (2.5,0) {$-1$};
+          \node[var, fill=codered!12, draw=codered] (n03) at (3.75,0) {$-1$};
+          \node[var] (n10) at (0,-1.1) {$+1$};
+          \node[var] (n11) at (1.25,-1.1) {$+1$};
+          \node[var] (n12) at (2.5,-1.1) {$+1$};
+          \node[var, fill=codered!12, draw=codered] (n13) at (3.75,-1.1) {$-1$};
+          \node[var] (n20) at (0,-2.2) {$+1$};
+          \node[var, fill=codered!12, draw=codered] (n21) at (1.25,-2.2) {$-1$};
+          \node[var] (n22) at (2.5,-2.2) {$+1$};
+          \node[var] (n23) at (3.75,-2.2) {$+1$};
+
+          \foreach \r in {0,1,2} {
+            \foreach \c in {0,1,2} {
+              \pgfmathtruncatemacro{\nc}{\c+1}
+              \draw[thick, slateink] (n\r\c) -- node[fac]{} (n\r\nc);
+            }
+          }
+          \foreach \r in {0,1} {
+            \pgfmathtruncatemacro{\nr}{\r+1}
+            \foreach \c in {0,1,2,3} {
+              \draw[thick, slateink] (n\r\c) -- node[fac]{} (n\nr\c);
+            }
+          }
+        \end{tikzpicture}\\[-0.02cm]
+        {\tiny \textit{Mô hình lưới spin nguyên tử ($X_i \in \{-1, +1\}$)}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \begin{block}{Mô hình hóa Hiện tượng Sắt từ (Ferromagnetism)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Biến:} $X_i \in \{-1, +1\}$ biểu diễn chiều spin tại nút mạng $i$.
+          \item \textbf{Nhân tử tương tác cặp kề $(i, j)$:}
+          \[
+            f_{ij}(x_i, x_j) = \exp(\beta \, x_i x_j), \qquad \beta \ge 0
+          \]
+        \end{itemize}
+      \end{block}
+      \vspace{0.12cm}
+      \centering\scriptsize
+      \renewcommand{\arraystretch}{1.28}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{cccc}
+        \toprule
+        Trạng thái cặp kề & Tích $x_i x_j$ & Nhân tử $f_{ij}$ & Ý nghĩa vật lý \\
+        \midrule
+        \rowcolor{codegreen!14} Cùng chiều ($+1,+1$ / $-1,-1$) & $+1$ & $e^{+\beta} \ge 1$ & Năng lượng thấp (Ưu tiên) \\
+        \rowcolor{codered!10} Ngược chiều ($+1,-1$ / $-1,+1$) & $-1$ & $e^{-\beta} \le 1$ & Năng lượng cao (Bị phạt) \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 17: ISING 2D SIMULATIONS (LARGE!)
+\begin{frame}{3.2 Mô phỏng Lưới 2D Ising theo Cường độ Liên kết $\beta$}
+  \begin{center}
+    \includegraphics[width=0.98\textwidth]{figures/ising_phase_transition.png}
+  \end{center}
+  \vspace{0.05cm}
+  \begin{formulabox}[hcmusblue]
+    \footnotesize
+    \begin{itemize}
+      \item $\mathbf{\beta = 0}$: $f_{ij} = 1 \implies$ mọi spin hoàn toàn độc lập, nhiễu trắng $50/50$.
+      \item $\mathbf{\beta}$ tăng dần ($\mathbf{0.25 \to 0.44}$): lực liên kết kéo các spin kề nhau cùng dấu, tạo cụm miền từ lớn dần.
+      \item $\mathbf{\beta \to \infty}$: phạt cực nặng cặp trái dấu $\implies$ tiến tới ràng buộc cứng $x_i = x_j$ (đồng nhất toàn miền).
+    \end{itemize}
+  \end{formulabox}
+\end{frame}
+
+% SLIDE 18: ISING PHASE TRANSITION CURVES (LARGE!)
+\begin{frame}{3.3 Đồ thị Hàm nhân tử \& Hiện tượng Chuyển pha Ising}
+  \begin{center}
+    \includegraphics[width=0.96\textwidth, height=4.45cm, keepaspectratio]{figures/ising_magnetization_curve.png}
+  \end{center}
+  \vspace{-0.05cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Tỷ số phạt $e^{+\beta} / e^{-\beta} = e^{2\beta}$}
+        \scriptsize Khi $\beta$ tăng, trọng số cặp cùng spin tăng theo hàm mũ so với cặp ngược spin $\implies$ tạo lực hút đồng thuận.
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Ngưỡng chuyển pha tới hạn $\beta_c \approx 0.44$}
+        \scriptsize Dưới $\beta_c$, hệ ở trạng thái mất trật tự ($|M|=0$); vượt $\beta_c$, hệ chuyển pha đột ngột sang trật tự tầm xa!
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 19: IMAGE DENOISING FORMULATION
+\begin{frame}{3.4 Ứng dụng 2: Khử nhiễu \& Phục hồi ảnh (Image Denoising)}
+  \begin{columns}[c]
+    \begin{column}{0.43\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.82,
+          obs/.style={circle, draw=slateink, fill=slateink!25, thick, minimum size=0.55cm, font=\scriptsize\bfseries},
+          hid/.style={circle, draw=codered, fill=white, line width=1.3pt, minimum size=0.55cm, font=\scriptsize\bfseries},
+          tfac/.style={rectangle, draw=hcmusblue, fill=hcmusblue!15, thick, minimum size=0.18cm, inner sep=0pt},
+          ofac/.style={rectangle, draw=codegreen, fill=codegreen!25, thick, minimum size=0.2cm, inner sep=0pt}
+        ]
+          \foreach \r in {0,1,2} {
+            \foreach \c in {0,1,2,3,4} {
+              \ifnum\r=1 \ifnum\c=2
+                \node[hid] (p\r\c) at (\c*1.08, -\r*1.08) {?};
+              \else
+                \node[obs] (p\r\c) at (\c*1.08, -\r*1.08) {};
+              \fi \else
+                \node[obs] (p\r\c) at (\c*1.08, -\r*1.08) {};
+              \fi
+            }
+          }
+          \foreach \r in {0,1,2} {
+            \foreach \c in {0,1,2,3} {
+              \pgfmathtruncatemacro{\nc}{\c+1}
+              \draw[slateink] (p\r\c) -- node[tfac]{} (p\r\nc);
+            }
+          }
+          \foreach \r in {0,1} {
+            \pgfmathtruncatemacro{\nr}{\r+1}
+            \foreach \c in {0,1,2,3,4} {
+              \draw[slateink] (p\r\c) -- node[tfac]{} (p\nr\c);
+            }
+          }
+          % Show sample unary observation factors
+          \draw[codegreen!80!black, thick] (p04) -- +(0.38, -0.38) node[ofac]{} node[right=2pt, font=\tiny\bfseries, text=codegreen!75!black]{0};
+          \draw[codegreen!80!black, thick] (p11) -- +(-0.35, -0.38) node[ofac]{} node[left=2pt, font=\tiny\bfseries, text=codegreen!75!black]{1};
+          \draw[codegreen!80!black, thick] (p22) -- +(0, -0.45) node[ofac]{} node[below=2pt, font=\tiny\bfseries, text=codegreen!75!black]{1};
+        \end{tikzpicture}\\[0.1cm]
+        {\scriptsize \textit{Xám: Pixel quan sát được; Trắng (?): Pixel bị mất/ẩn}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \begin{block}{Mô hình hóa trên lưới 2D $i \in \{(1,1), (1,2), \dots\}$}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Biến:} $X_i \in \{0, 1\}$ là màu thật của pixel tại tọa độ $i$.
+          \item \textbf{Nhân tử quan sát $o_i(x_i)$} (chỉ trên tập pixel quan sát được):
+          \[
+            o_i(x_i) = [x_i = \text{giá trị quan sát tại } i]
+          \]
+          \item \textbf{Nhân tử liên kết láng giềng $t_{ij}(x_i, x_j)$} (mọi cặp kề nhau):
+          \[
+            t_{ij}(x_i, x_j) = [x_i = x_j] + 1 = \begin{cases} 2 & \text{nếu } x_i = x_j \\ 1 & \text{nếu } x_i \neq x_j \end{cases}
+          \]
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.04cm}
+  \begin{center}
+    \includegraphics[height=2.35cm]{figures/image_denoising_demo.png}
+  \end{center}
+\end{frame}
+
+% SLIDE 20: IMAGE DENOISING PARAMETER INSIGHTS WITH RIGOROUS THEORY
+\begin{frame}{3.5 Cơ sở Lý thuyết các Trường hợp Khử nhiễu ảnh}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth, height=2.95cm, keepaspectratio]{figures/denoising_parameter_study.png}
+  \end{center}
+  \vspace{-0.05cm}
+  \begin{columns}[T]
+    \begin{column}{0.235\textwidth}
+      \begin{formulabox}[slateink]
+        \tiny
+        \textbf{1. Mẫu đơn $X^{(t)}$}\\
+        Chỉ là 1 lần lấy mẫu từ $\mathbb{P}(X)$. Tại ô mất $o_i$, biến vẫn dao động theo $\mathbb{P}(X_i \mid X_{-i})$ $\implies$ \textbf{phương sai cao} (còn hạt nhiễu).
+      \end{formulabox}
+    \end{column}
+    \begin{column}{0.245\textwidth}
+      \begin{formulabox}[codegreen]
+        \tiny
+        \textbf{2. Trung bình biên (MMSE)}\\
+        $\hat{\mathbb{P}}(X_i=1) = \frac{1}{T}\sum_t X_i^{(t)} \to \mathbb{E}[X_i \mid \text{obs}]$. Theo xác suất, kỳ vọng có điều kiện \textbf{tối thiểu sai số bình phương (MSE)} $\implies$ ảnh mượt nhất.
+      \end{formulabox}
+    \end{column}
+    \begin{column}{0.245\textwidth}
+      \begin{formulabox}[warnamber]
+        \tiny
+        \textbf{3. $c$ nhỏ ($c = 1.25$)}\\
+        Trọng số $w_i(v) = o_i(v)\,c^{n_i(v)}$. Khi $c \to 1 \implies c^{n_i} \approx 1$, áp lực 4 láng giềng quá yếu không sửa nổi nhiễu $o_i$ (\textit{Under-regularization}).
+      \end{formulabox}
+    \end{column}
+    \begin{column}{0.245\textwidth}
+      \begin{formulabox}[codered]
+        \tiny
+        \textbf{4. $c$ quá lớn ($c = 8.0$)}\\
+        $c^{n_i(v)}$ áp đảo hoàn toàn $o_i$, tiến tới \textbf{ràng buộc cứng $x_i = x_j$} (như $\beta \to \infty$ ở Ising) $\implies$ nền nuốt chi tiết nhỏ (\textit{Oversmoothing}).
+      \end{formulabox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 21: GENERAL MARKOV NETWORK DESIGN TEMPLATE WITH GRAPH EXAMPLES
+\begin{frame}{3.6 Khuôn mẫu Thiết kế Chung (Design Template) cho Mạng Markov}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\centering 1. Bằng chứng ngoại sinh (Observations)}
+        \scriptsize
+        $\bullet$ Gắn \textbf{nhân tử 1 ngôi $o_i(X_i)$} vào từng biến để neo giá trị theo dữ liệu đo đạc thực tế.
+      \end{block}
+      \vspace{0.1cm}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.82,
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.68cm, font=\scriptsize\bfseries},
+          ofac/.style={rectangle, draw=codegreen, fill=codegreen!20, thick, minimum size=0.35cm, font=\tiny\bfseries}
+        ]
+          \node[var] (x1) at (-1.8, 0.9) {$X_1$};
+          \node[var] (x2) at (0.0, 0.9) {$X_2$};
+          \node[var] (x3) at (1.8, 0.9) {$X_3$};
+          \node[ofac] (o1) at (-1.8, -0.25) {$o_1$};
+          \node[ofac] (o2) at (0.0, -0.25) {$o_2$};
+          \node[ofac] (o3) at (1.8, -0.25) {$o_3$};
+          \draw[thick, slateink] (x1) -- (o1);
+          \draw[thick, slateink] (x2) -- (o2);
+          \draw[thick, slateink] (x3) -- (o3);
+          \node[font=\tiny\bfseries, text=codegreen!80!black] at (-1.8, -0.75) {Đo: 0};
+          \node[font=\tiny\bfseries, text=codegreen!80!black] at (0.0, -0.75) {Đo: 2};
+          \node[font=\tiny\bfseries, text=codegreen!80!black] at (1.8, -0.75) {Đo: 2};
+        \end{tikzpicture}\\[0.08cm]
+        {\tiny \textit{Ví dụ: Chỉ có $o_i$ (cảm biến/pixel) $\to$ các biến độc lập nhau}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{\centering 2. Nhất quán nội tại (Transitions / Coherence)}
+        \scriptsize
+        $\bullet$ Gắn \textbf{nhân tử 2 ngôi $t_{ij}(X_i, X_j)$} nối cặp biến kề để áp đặt tính mượt / đồng thuận.
+      \end{exampleblock}
+      \vspace{0.1cm}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.78,
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.58cm, font=\tiny\bfseries},
+          tfac/.style={rectangle, draw=warnamber, fill=warnamber!22, thick, minimum size=0.28cm, font=\tiny\bfseries}
+        ]
+          % 1D chain example
+          \node[font=\tiny\bfseries, slateink, anchor=east] at (-2.3, 1.15) {1D:};
+          \node[var] (a1) at (-1.7, 1.15) {$X_1$};
+          \node[tfac] (t1) at (-0.85, 1.15) {$t_1$};
+          \node[var] (a2) at (0.0, 1.15) {$X_2$};
+          \node[tfac] (t2) at (0.85, 1.15) {$t_2$};
+          \node[var] (a3) at (1.7, 1.15) {$X_3$};
+          \draw[thick, slateink] (a1)--(t1)--(a2)--(t2)--(a3);
+
+          % 2D grid example
+          \node[font=\tiny\bfseries, slateink, anchor=east] at (-2.3, -0.25) {2D:};
+          \node[var] (b00) at (-1.3, 0.15) {$X_1$};
+          \node[var] (b01) at (0.3, 0.15) {$X_2$};
+          \node[var] (b10) at (-1.3, -0.75) {$X_3$};
+          \node[var] (b11) at (0.3, -0.75) {$X_4$};
+          \draw[thick, slateink] (b00) -- node[tfac, minimum size=0.2cm]{} (b01);
+          \draw[thick, slateink] (b10) -- node[tfac, minimum size=0.2cm]{} (b11);
+          \draw[thick, slateink] (b00) -- node[tfac, minimum size=0.2cm]{} (b10);
+          \draw[thick, slateink] (b01) -- node[tfac, minimum size=0.2cm]{} (b11);
+          \node[font=\tiny, text=warnamber!85!black, anchor=west] at (0.85, -0.3) {Ép $x_i \approx x_j$};
+        \end{tikzpicture}\\[0.08cm]
+        {\tiny \textit{Ví dụ: Chuỗi 1D (Tracking/NLP) \& Lưới 2D (Ảnh)}}
+      \end{center}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  \begin{formulabox}[hcmusblue]
+    \scriptsize\centering
+    \textbf{Kết hợp (1) + (2):} $\mathrm{Weight}(x) = \prod_i o_i(x_i) \cdot \prod_{(i,j)} t_{ij}(x_i, x_j)$ $\implies$ Cân bằng giữa \textbf{bằng chứng đo đạc} và \textbf{cấu trúc mượt}!
+  \end{formulabox}
+\end{frame}
+
+% =========================================================================
+% SECTION 4: LẤY MẪU GIBBS (GIBBS SAMPLING)
+% =========================================================================
+\section{Suy diễn Xấp xỉ: Lấy mẫu Gibbs (Gibbs Sampling)}
+
+% SLIDE 20: GIBBS SAMPLING CORE IDEA
+\begin{frame}{4.1 Ý tưởng cốt lõi của Lấy mẫu Gibbs (Gibbs Sampling)}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Mục tiêu \& Tư duy thiết kế}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Động lực:} Tính chính xác $Z$ tốn $\mathbf{O(d^n)}$ (ví dụ ảnh $30\times 30$ có $2^{900} \gg 10^{80}$ cấu hình) $\implies$ cần xấp xỉ $\mathbb{P}(X_i = v)$.
+          \item \textbf{Kế thừa Local Search:} Duy trì phép gán đầy đủ $x = (x_1, \dots, x_n)$ và chỉ \textbf{cập nhật từng biến một}.
+          \item \textbf{Khác biệt quyết định:} Thay vì chọn tham lam giá trị lớn nhất, ta \textbf{lấy mẫu ngẫu nhiên} biến $X_i$ theo xác suất có điều kiện khi cố định $X_{-i} = x_{-i}$!
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.82,
+          var/.style={circle, draw=codered, fill=codered!12, line width=1.3pt, minimum size=0.68cm, font=\scriptsize\bfseries},
+          fix/.style={circle, draw=slateink, fill=slateink!25, thick, minimum size=0.68cm, font=\scriptsize\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=white, thick, minimum size=0.18cm, inner sep=0pt}
+        ]
+          \node[var] (a1) at (0, 2.3) {$X_1$};
+          \node[fix] (a2) at (1.6, 2.3) {$x_2$};
+          \node[fix] (a3) at (3.2, 2.3) {$x_3$};
+          \draw (a1) -- node[fac]{} (a2) -- node[fac]{} (a3);
+          \node[right=0.15cm of a3, font=\scriptsize\bfseries, text=codered] {1. Lấy mẫu $X_1 \mid x_2, x_3$};
+
+          \node[fix] (b1) at (0, 1.15) {$x_1$};
+          \node[var] (b2) at (1.6, 1.15) {$X_2$};
+          \node[fix] (b3) at (3.2, 1.15) {$x_3$};
+          \draw (b1) -- node[fac]{} (b2) -- node[fac]{} (b3);
+          \node[right=0.15cm of b3, font=\scriptsize\bfseries, text=codered] {2. Lấy mẫu $X_2 \mid x_1, x_3$};
+
+          \node[fix] (c1) at (0, 0.0) {$x_1$};
+          \node[fix] (c2) at (1.6, 0.0) {$x_2$};
+          \node[var] (c3) at (3.2, 0.0) {$X_3$};
+          \draw (c1) -- node[fac]{} (c2) -- node[fac]{} (c3);
+          \node[right=0.15cm of c3, font=\scriptsize\bfseries, text=codered] {3. Lấy mẫu $X_3 \mid x_1, x_2$};
+        \end{tikzpicture}\\[0.2cm]
+        {\scriptsize \textit{Xám: Giữ cố định ($X_{-i} = x_{-i}$); Đỏ: Biến đang lấy mẫu lại}}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 21: DERIVATION - WHY Z AND NON-NEIGHBOR FACTORS CANCEL OUT
+\begin{frame}{4.2 Biến đổi Toán học: Tại sao $Z$ và Nhân tử xa triệt tiêu?}
+  \begin{formulabox}[hcmusblue]
+    \footnotesize
+    \textbf{Bước 1: Triệt tiêu hằng số chuẩn hóa toàn cục $Z$}
+    \[
+      \mathbb{P}(X_i = v \mid X_{-i} = x_{-i}) = \frac{\mathbb{P}(X_i = v, X_{-i} = x_{-i})}{\mathbb{P}(X_{-i} = x_{-i})}
+      = \frac{\mathrm{Weight}(x_{-i} \cup \{X_i : v\}) \,/\, \strike{Z}}{\sum_{v' \in \mathrm{Domain}_i} \mathrm{Weight}(x_{-i} \cup \{X_i : v'\}) \,/\, \strike{Z}}
+    \]
+  \end{formulabox}
+  \vspace{0.1cm}
+  \begin{formulabox}[codegreen]
+    \footnotesize
+    \textbf{Bước 2: Triệt tiêu mọi nhân tử không phụ thuộc vào $X_i$}\\
+    Tách tích nhân tử thành nhóm \textbf{chứa $X_i$} ($\mathcal{F}_i$) và nhóm \textbf{không chứa $X_i$} ($\mathcal{F}_{-i}$ -- hằng số theo $v$):
+    \[
+      \mathbb{P}(X_i = v \mid X_{-i} = x_{-i}) = \frac{\strike{\left(\prod_{f \in \mathcal{F}_{-i}} f(x_{-i})\right)} \cdot \prod_{f \in \mathcal{F}_i} f(x_{-i} \cup \{X_i : v\})}{\sum_{v'} \strike{\left(\prod_{f \in \mathcal{F}_{-i}} f(x_{-i})\right)} \cdot \prod_{f \in \mathcal{F}_i} f(x_{-i} \cup \{X_i : v'\})}
+      \propto \prod_{f : X_i \in \mathrm{Scope}(f)} f(x_{-i} \cup \{X_i : v\})
+    \]
+  \end{formulabox}
+  \vspace{0.08cm}
+  {\footnotesize $\Longrightarrow$ \textbf{Chi phí cập nhật 1 biến là $O(d \cdot |\mathcal{F}_i|)$} (chỉ phụ thuộc số láng giềng cục bộ, hoàn toàn độc lập với kích thước đồ thị $n$!).}
+\end{frame}
+
+% SLIDE 22: GIBBS SAMPLING PSEUDOCODE & INTERVAL SAMPLING
+\begin{frame}{4.3 Thuật toán Gibbs Sampling \& Cơ chế Quay số Ngẫu nhiên}
+  \begin{columns}[c]
+    \begin{column}{0.57\textwidth}
+      \begin{block}{Thuật toán: Gibbs Sampling}
+        \footnotesize
+        \begin{enumerate}
+          \item \textbf{Khởi tạo:} Gán $x = (x_1, \dots, x_n)$ là một cấu hình hợp lệ bất kỳ ($\mathrm{Weight}(x) > 0$); đặt $\mathrm{count}_i(v) \leftarrow 0$.
+          \item \textbf{Lặp cho đến khi hội tụ:} Với mỗi biến $i = 1, \dots, n$:
+            \begin{itemize}
+              \item Với mỗi $v \in \mathrm{Domain}_i$, tính trọng số cục bộ:
+                \[ w_i(v) = \prod_{f \in \mathcal{F}_i} f(x_{-i} \cup \{X_i : v\}) \]
+              \item Chuẩn hóa cục bộ: $p(v) = \dfrac{w_i(v)}{\sum_{v'} w_i(v')}$.
+              \item Lấy mẫu mới $x_i \sim p(\cdot)$ và cập nhật $\mathrm{count}_i(x_i) \mathrel{+}= 1$.
+            \end{itemize}
+          \item \textbf{Ước lượng biên:} $\hat{\mathbb{P}}(X_i = v) = \dfrac{\mathrm{count}_i(v)}{\sum_{v'} \mathrm{count}_i(v')}$.
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{formulabox}[warnamber]
+        \scriptsize
+        \textbf{Ví dụ lấy mẫu 1 biến $X_2 \in \{0, 1, 2\}$:}
+        \begin{itemize}
+          \item $w_2(0) = 1 \implies p(0) = 1/5 = \mathbf{0.2}$
+          \item $w_2(1) = 2 \implies p(1) = 2/5 = \mathbf{0.4}$
+          \item $w_2(2) = 2 \implies p(2) = 2/5 = \mathbf{0.4}$
+        \end{itemize}
+      \end{formulabox}
+      \vspace{0.25cm}
+      \begin{center}
+        \textbf{\scriptsize Sinh số ngẫu nhiên $u \sim \mathrm{Uniform}(0, 1)$}\\[0.2cm]
+        \begin{tikzpicture}[scale=0.95]
+          \fill[hcmusblue!20] (0, -0.14) rectangle (0.9, 0.14);
+          \fill[codegreen!22] (0.9, -0.14) rectangle (2.7, 0.14);
+          \fill[warnamber!25] (2.7, -0.14) rectangle (4.5, 0.14);
+          \draw[line width=1.4pt, slateink] (0,0) -- (4.5,0);
+          \foreach \x/\lbl in {0/0, 0.9/0.2, 2.7/0.6, 4.5/1.0} {
+            \draw[line width=1.4pt, slateink] (\x,-0.16) -- (\x,0.16) node[above=2pt, font=\scriptsize] {\lbl};
+          }
+          \fill[codered] (3.45, 0) circle (3.5pt);
+          \node[above=9pt, font=\scriptsize\bfseries, text=codered] at (3.45, 0) {$u = 0.77$};
+          \node[below=5pt, font=\scriptsize] at (0.45, 0) {$v=0$};
+          \node[below=5pt, font=\scriptsize] at (1.80, 0) {$v=1$};
+          \node[below=5pt, font=\scriptsize\bfseries, text=codered] at (3.60, 0) {$v=2$};
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 23: STEP-BY-STEP TRACE ON OBJECT TRACKING
+\begin{frame}{4.4 Chạy tay Từng bước: Gibbs Sampling trên Object Tracking}
+  {\footnotesize \textbf{Khởi tạo:} $x^{(0)} = (x_1, x_2, x_3) = (0, 1, 1)$ \quad (Nhắc lại: $o_1=(2,1,0)$, $o_2=o_3=(0,1,2)$, $t_i = 2 - |a-b|$)}
+  \vspace{0.12cm}
+  \begin{center}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{p{2.3cm} p{3.9cm} p{4.2cm} p{2.8cm}}
+      \toprule
+      \textbf{Bước quét biến} & \textbf{Nhân tử cục bộ cần xét} & \textbf{Trọng số cục bộ $w(v)$ cho $v \in \{0, 1, 2\}$} & \textbf{Phân phối \& Mẫu mới} \\
+      \midrule
+      \textbf{1. Cập nhật $X_1$}\newline (cố định $x_2=1, x_3=1$) &
+      $w_1(v) = o_1(v) \cdot t_1(v, 1)$\newline \textcolor{slateink}{(bỏ qua $o_2, t_2, o_3$!)} &
+      $v=0: 2 \cdot 1 = \mathbf{2}$\newline
+      $v=1: 1 \cdot 2 = \mathbf{2}$\newline
+      $v=2: 0 \cdot 1 = \mathbf{0}$ &
+      $p = (0.5, \, 0.5, \, 0)$\newline
+      Giả sử quay được $\mathbf{x_1 = 1}$\newline
+      $\to x = (1, 1, 1)$ \\
+      \midrule
+      \rowcolor{codebg}
+      \textbf{2. Cập nhật $X_2$}\newline (cố định $x_1=1, x_3=1$) &
+      $w_2(v) = t_1(1, v) \cdot o_2(v) \cdot t_2(v, 1)$\newline \textcolor{slateink}{(chỉ xét 3 nhân tử kề $X_2$)} &
+      $v=0: 1 \cdot 0 \cdot 1 = \mathbf{0}$\newline
+      $v=1: 2 \cdot 1 \cdot 2 = \mathbf{4}$\newline
+      $v=2: 1 \cdot 2 \cdot 1 = \mathbf{2}$ &
+      $p = (0, \, \frac{4}{6}, \, \frac{2}{6}) \approx (0, 0.67, 0.33)$\newline
+      Giả sử quay được $\mathbf{x_2 = 2}$\newline
+      $\to x = (1, 2, 1)$ \\
+      \midrule
+      \textbf{3. Cập nhật $X_3$}\newline (cố định $x_1=1, x_2=2$) &
+      $w_3(v) = t_2(2, v) \cdot o_3(v)$\newline \textcolor{slateink}{(bỏ qua $o_1, t_1, o_2$!)} &
+      $v=0: 0 \cdot 0 = \mathbf{0}$\newline
+      $v=1: 1 \cdot 1 = \mathbf{1}$\newline
+      $v=2: 2 \cdot 2 = \mathbf{4}$ &
+      $p = (0, \, 0.2, \, 0.8)$\newline
+      Giả sử quay được $\mathbf{x_3 = 2}$\newline
+      $\to x^{(1)} = (1, 2, 2)$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{0.05cm}
+  {\scriptsize \textbf{Nhận xét:} Chỉ sau 1 vòng quét (3 phép tính cục bộ cực nhẹ), bộ lấy mẫu đã dịch chuyển tự nhiên từ $(0,1,1)$ sang đỉnh $(1,2,2)$!}
+\end{frame}
+
+% SLIDE 24: STEP-BY-STEP TRACE ON IMAGE DENOISING
+\begin{frame}{4.5 Chạy tay Từng bước: Gibbs Sampling trên Lưới Khử nhiễu ảnh}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.88,
+          obs/.style={circle, draw=slateink, fill=slateink!22, thick, minimum size=0.65cm, font=\footnotesize\bfseries},
+          nb/.style={circle, draw=hcmusblue, fill=hcmusblue!18, line width=1.2pt, minimum size=0.65cm, font=\footnotesize\bfseries},
+          hid/.style={circle, draw=codered, fill=codered!10, line width=1.4pt, minimum size=0.65cm, font=\footnotesize\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=white, thick, minimum size=0.18cm, inner sep=0pt}
+        ]
+          \node[obs] (p00) at (0, 2.4) {0};
+          \node[obs] (p01) at (1.2, 2.4) {0};
+          \node[nb]  (p02) at (2.4, 2.4) {0};
+          \node[obs] (p03) at (3.6, 2.4) {0};
+          \node[obs] (p04) at (4.8, 2.4) {0};
+
+          \node[obs] (p10) at (0, 1.2) {0};
+          \node[nb]  (p11) at (1.2, 1.2) {1};
+          \node[hid] (p12) at (2.4, 1.2) {?};
+          \node[nb]  (p13) at (3.6, 1.2) {1};
+          \node[obs] (p14) at (4.8, 1.2) {0};
+
+          \node[obs] (p20) at (0, 0.0) {0};
+          \node[obs] (p21) at (1.2, 0.0) {1};
+          \node[nb]  (p22) at (2.4, 0.0) {1};
+          \node[obs] (p23) at (3.6, 0.0) {1};
+          \node[obs] (p24) at (4.8, 0.0) {0};
+
+          \foreach \r in {0,1,2} {
+            \foreach \c in {0,1,2,3} {
+              \pgfmathtruncatemacro{\nc}{\c+1}
+              \draw[slateink] (p\r\c) -- node[fac]{} (p\r\nc);
+            }
+          }
+          \foreach \r in {0,1} {
+            \pgfmathtruncatemacro{\nr}{\r+1}
+            \foreach \c in {0,1,2,3,4} {
+              \draw[slateink] (p\r\c) -- node[fac]{} (p\nr\c);
+            }
+          }
+        \end{tikzpicture}\\[0.15cm]
+        {\scriptsize \textit{Ô ẩn $X_{(2,3)}$ chỉ phụ thuộc đúng 4 láng giềng màu xanh!}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \begin{formulabox}[hcmusblue]
+        \footnotesize
+        Pixel trung tâm chưa quan sát (không có $o_i$), nhân tử kề $t_{ij}(x_i, x_j) = [x_i = x_j] + 1$ (bằng $2$ nếu giống, $1$ nếu khác).\\
+        4 láng giềng (Trên, Trái, Phải, Dưới) có giá trị: $\mathbf{(0, \, 1, \, 1, \, 1)}$.
+      \end{formulabox}
+      \vspace{0.1cm}
+      \centering\footnotesize
+      \renewcommand{\arraystretch}{1.45}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{ccc}
+        \toprule
+        $v$ & Tích 4 nhân tử (Trên $\cdot$ Trái $\cdot$ Phải $\cdot$ Dưới) & $\mathbb{P}(X_i = v \mid X_{-i})$ \\
+        \midrule
+        $0$ & $2 \cdot 1 \cdot 1 \cdot 1 = \mathbf{2}$ & $2 / (2+8) = \mathbf{0.20}$ \\
+        \rowcolor{codegreen!15}
+        $\mathbf{1}$ & $1 \cdot 2 \cdot 2 \cdot 2 = \mathbf{8}$ & $8 / (2+8) = \mathbf{0.80}$ \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.12cm}
+      \begin{exampleblock}{Trực giác ``Kéo co'' (Tug-of-War)}
+        \footnotesize 3 láng giềng kéo về $1$ và chỉ 1 láng giềng kéo về $0$ $\implies$ lực kéo về $1$ mạnh gấp $4$ lần ($80\%$ vs $20\%$), nhưng vẫn giữ $20\%$ cơ hội khám phá $v=0$!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 27: SEARCH (ICM) VS SAMPLING (GIBBS) — SPLIT INTO 2 CLEAR FIGURES!
+\begin{frame}{4.6 Tìm kiếm cục bộ (ICM) vs. Lấy mẫu ngẫu nhiên (Gibbs)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+        \includegraphics[width=\linewidth]{figures/icm_landscape.png}
+      \end{center}
+      \vspace{-0.1cm}
+      \begin{alertblock}{ICM: Cập nhật tất định ($\arg\max$)}
+        \scriptsize
+        $x_i \leftarrow \arg\max_v \mathrm{Weight}(x_{-i} \cup \{X_i:v\})$\\
+        $\bullet$ Chỉ đi lên đồi $\implies$ \textbf{kẹt vĩnh viễn} ở cực trị cục bộ (tạo nhiễu mảng đen khi khử nhiễu ảnh).
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+        \includegraphics[width=\linewidth]{figures/gibbs_landscape.png}
+      \end{center}
+      \vspace{-0.1cm}
+      \begin{exampleblock}{Gibbs Sampling: Lấy mẫu ngẫu nhiên}
+        \scriptsize
+        $x_i \sim \mathbb{P}(X_i = v \mid X_{-i} = x_{-i})$\\
+        $\bullet$ Cho phép vượt thung lũng, thăm dò mọi đỉnh tỷ lệ thuận với trọng số $\implies$ hội tụ về phân phối biên đúng!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SECTION 5: ĐỘC LẬP CÓ ĐIỀU KIỆN & CẤU TRÚC ĐỒ THỊ
+% =========================================================================
+\section{Độc lập có điều kiện \& Khai thác Cấu trúc Đồ thị}
+
+% SLIDE 27: MOTIVATION - GRAPH STRUCTURE & DISCONNECTED GRAPH
+\begin{frame}{5.1 Động lực: Tận dụng Cấu trúc Đồ thị để Suy diễn Chính xác}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+        \textbf{\footnotesize Đồ thị rời rạc hoàn toàn ($n$ người bỏ phiếu độc lập)}\\[0.25cm]
+        \begin{tikzpicture}[
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.82cm, font=\footnotesize\bfseries},
+          fac/.style={rectangle, draw=codegreen, fill=codegreen!18, thick, minimum size=0.35cm, font=\scriptsize\bfseries}
+        ]
+          \foreach \i/\x in {1/0, 2/1.45, 3/2.9, 4/4.35} {
+            \node[var] (x\i) at (\x, 0.9) {$X_\i$};
+            \node[fac] (f\i) at (\x, -0.15) {$f_\i$};
+            \draw[thick, slateink] (x\i) -- (f\i);
+          }
+        \end{tikzpicture}\\[0.25cm]
+        {\scriptsize $\mathrm{Weight}(x) = f_1(x_1) \cdot f_2(x_2) \cdot f_3(x_3) \cdot f_4(x_4)$}
+      \end{center}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{alertblock}{Nếu dùng Backtracking / Liệt kê mù quáng}
+        \footnotesize Duyệt toàn bộ tổ hợp $(x_1, \dots, x_n)$ tốn thời gian \textbf{hàm mũ $O(d^n)$} (ví dụ 2 biến miền $m$ giá trị tốn $m^2$).
+      \end{alertblock}
+      \vspace{0.12cm}
+      \begin{exampleblock}{Khai thác tính rời rạc (Chia để trị)}
+        \footnotesize
+        Vì các nhân tử tách rời nhau hoàn toàn:
+        \[
+          \max_{x_1, \dots, x_n} \prod_{i=1}^n f_i(x_i) = \prod_{i=1}^n \left( \max_{x_i} f_i(x_i) \right)
+        \]
+        Giải tối ưu / tính $Z$ độc lập từng biến chỉ tốn \textbf{tuyến tính $O(n \cdot d)$} (với 2 biến chỉ tốn $2m$ thay vì $m^2$)!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 29: GRAPH INDEPENDENCE WITH REAL AUSTRALIA MAP
+\begin{frame}{5.2 Tính Độc lập trên Đồ thị nhân tử ($A \indep B$)}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+        \includegraphics[height=5.05cm]{figures/australia_map_annotated.png}
+      \end{center}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{formulabox}[hcmusblue]
+        \textbf{Định nghĩa: Độc lập ($A \indep B$)}
+        \footnotesize
+        \begin{itemize}
+          \item Cho $A$ và $B$ là một phân hoạch của tập biến $X$.
+          \item Ta nói $A$ và $B$ \textbf{độc lập} (ký hiệu $A \indep B$) nếu \textbf{không có đường nối / nhân tử chung nào} giữa $A$ và $B$.
+        \end{itemize}
+      \end{formulabox}
+      \vspace{0.12cm}
+      \begin{exampleblock}{Ví dụ: Tô màu Bản đồ Nước Úc}
+        \footnotesize
+        Đảo Tasmania ($\{\text{T}\}$) bị ngăn cách bởi eo biển Bass, không giáp ranh bất kỳ bang nào trên lục địa:
+        \[
+          \{\text{WA, NT, SA, Q, NSW, V}\} \indep \{\text{T}\}
+        \]
+        $\implies \mathbb{P}(X) = \mathbb{P}(\text{Lục địa}) \cdot \mathbb{P}(\text{T})$: giải song song hai bài toán con hoàn toàn tách biệt!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 29: NON-INDEPENDENCE (STAR / TREE GRAPH)
+\begin{frame}{5.3 Khi Đồ thị Liên thông nhưng ``Gần như Độc lập''}
+  \begin{center}
+    \begin{tikzpicture}[scale=0.95,
+      root/.style={circle, draw=warnamber, fill=warnamber!18, line width=1.4pt, minimum size=0.88cm, font=\small\bfseries},
+      leaf/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.78cm, font=\footnotesize\bfseries},
+      fac/.style={rectangle, draw=slateink, fill=codebg, thick, minimum size=0.22cm, inner sep=0pt}
+    ]
+      \node[root] (x1) at (0, 1.7) {$X_1$};
+      \foreach \i/\x in {2/-3.75, 3/-2.25, 4/-0.75, 5/0.75, 6/2.25, 7/3.75} {
+        \node[leaf] (x\i) at (\x, 0) {$X_\i$};
+        \draw[thick, slateink] (x1) -- node[fac]{} (x\i);
+      }
+    \end{tikzpicture}
+  \end{center}
+  \vspace{0.15cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Xét độc lập tuyệt đối: Thất bại!}
+        \footnotesize Không có bất kỳ cặp biến nào độc lập với nhau! ($X_2$ vẫn liên thông với $X_7$ qua nút trung gian $X_1$ -- ví dụ $n-1$ thành viên chỉ trao đổi qua 1 trưởng nhóm $X_1$).
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Ý tưởng đột phá: Chặt nút cổ chai!}
+        \footnotesize Nếu ta \textbf{biết trước (hoặc cố định)} giá trị của trưởng nhóm $X_1 = v$, đường truyền tin bị ngắt $\implies$ các đỉnh $X_2, \dots, X_7$ lập tức \textbf{rời nhau}!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 30: CONDITIONING - 2-VARIABLE WORKED EXAMPLE
+\begin{frame}{5.4 Phép Điều kiện hóa (Conditioning): Từ Nhân tử 2 ngôi về 1 ngôi}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[
+          var/.style={circle, draw=hcmusblue, fill=white, thick, minimum size=0.82cm, font=\footnotesize\bfseries},
+          clamped/.style={circle, draw=hcmusblue, fill=hcmusblue!35, thick, minimum size=0.82cm, font=\footnotesize\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=codebg, thick, minimum size=0.36cm, font=\scriptsize\bfseries}
+        ]
+          % Top: original
+          \node[var] (x1) at (-1.6, 1.4) {$X_1$};
+          \node[fac] (f) at (0, 1.4) {$f$};
+          \node[clamped] (x2) at (1.6, 1.4) {$X_2$};
+          \node[above=2pt of f, font=\scriptsize] {$f(x_1, x_2)$};
+          \node[below=2pt of x2, font=\scriptsize\bfseries, text=hcmusblue] {Gán $X_2 = \text{B}$};
+          \draw[thick] (x1) -- (f) -- (x2);
+
+          % Arrow
+          \draw[-{Stealth[length=2.8mm]}, line width=1.6pt, codered] (0, 0.75) -- (0, -0.05) node[midway, right=4pt, font=\scriptsize\bfseries, text=codered] {Điều kiện hóa $X_2 = \text{B}$};
+
+          % Bottom: conditioned
+          \node[var] (x1b) at (-1.6, -0.75) {$X_1$};
+          \node[fac, fill=codegreen!18, draw=codegreen] (g) at (0, -0.75) {$g$};
+          \node[right=4pt of g, font=\footnotesize] {$g(x_1) = f(x_1, \textcolor{hcmusblue}{\mathbf{B}})$};
+          \draw[thick] (x1b) -- (g);
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \textbf{\footnotesize Biến đổi bảng nhân tử (Partial Evaluation)}\\[0.15cm]
+      \footnotesize
+      \begin{tabular}{ccc}
+        \toprule
+        $x_1$ & $x_2$ & $f(x_1, x_2)$ \\
+        \midrule
+        \textcolor{codered}{R} & \textcolor{codered}{R} & 1 \\
+        \rowcolor{hcmusblue!14} \textcolor{codered}{\textbf{R}} & \textcolor{hcmusblue}{\textbf{B}} & \textbf{7} \\
+        \textcolor{hcmusblue}{B} & \textcolor{codered}{R} & 3 \\
+        \rowcolor{hcmusblue!14} \textcolor{hcmusblue}{\textbf{B}} & \textcolor{hcmusblue}{\textbf{B}} & \textbf{2} \\
+        \bottomrule
+      \end{tabular}
+      \quad $\Longrightarrow$ \quad
+      \begin{tabular}{cc}
+        \toprule
+        $x_1$ & $g(x_1)$ \\
+        \midrule
+        \rowcolor{codegreen!15} \textcolor{codered}{\textbf{R}} & \textbf{7} \\
+        \rowcolor{codegreen!15} \textcolor{hcmusblue}{\textbf{B}} & \textbf{2} \\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.25cm}
+      \begin{formulabox}[codegreen]
+        \scriptsize
+        \textbf{Thao tác:} Giữ lại đúng các hàng khớp với $X_2 = \text{B}$, xóa đỉnh $X_2$ và hạ bậc nhân tử từ 2 ngôi xuống 1 ngôi!
+      \end{formulabox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 31: GENERAL CONDITIONING & AUSTRALIA MAP COLORING
+\begin{frame}{5.5 Quy tắc Điều kiện hóa Tổng quát \& Ví dụ Bản đồ Úc}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{formulabox}[hcmusblue]
+        \footnotesize
+        \textbf{Quy tắc Điều kiện hóa trên $X_i = v$:}
+        \begin{enumerate}
+          \item Xét mọi nhân tử $f_1, \dots, f_k$ phụ thuộc vào $X_i$.
+          \item \textbf{Xóa} biến $X_i$ và các nhân tử $f_1, \dots, f_k$ khỏi đồ thị.
+          \item \textbf{Thêm} các nhân tử rút gọn:
+            \[ g_j(x) = f_j(x \cup \{X_i : v\}), \quad j = 1, \dots, k \]
+        \end{enumerate}
+      \end{formulabox}
+      \vspace{0.12cm}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.72,
+          var/.style={circle, draw=slateink, fill=white, thick, minimum size=0.55cm},
+          cond/.style={circle, draw=slateink, fill=slateink!35, thick, minimum size=0.58cm, font=\scriptsize\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=codebg, thick, minimum size=0.22cm, font=\tiny}
+        ]
+          \node[cond] (xi) at (0, 1.8) {$X_i$};
+          \node[fac] (f1) at (-1.0, 0.9) {$f_1$};
+          \node[fac] (f2) at (0.0, 0.9) {$f_2$};
+          \node[fac] (f3) at (1.0, 0.9) {$f_3$};
+          \node[var] (a) at (-1.0, 0) {}; \node[var] (b) at (0, 0) {}; \node[var] (c) at (1.0, 0) {};
+          \draw (xi)--(f1)--(a); \draw (f1)--(b); \draw (xi)--(f2)--(b); \draw (xi)--(f3)--(c);
+
+          \draw[-{Stealth[length=2.2mm]}, very thick, codered] (1.6, 0.9) -- (2.4, 0.9);
+
+          \node[fac, fill=codegreen!20] (g1) at (3.1, 0.9) {$g_1$};
+          \node[fac, fill=codegreen!20] (g2) at (4.1, 0.9) {$g_2$};
+          \node[fac, fill=codegreen!20] (g3) at (5.1, 0.9) {$g_3$};
+          \node[var] (a2) at (3.1, 0) {}; \node[var] (b2) at (4.1, 0) {}; \node[var] (c2) at (5.1, 0) {};
+          \draw (g1)--(a2); \draw (g1)--(b2); \draw (g2)--(b2); \draw (g3)--(c2);
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{center}
+        \textbf{\footnotesize Điều kiện hóa $Q = \textcolor{codered}{\text{R}}$ và $\text{SA} = \textcolor{codegreen}{\text{G}}$}\\[0.1cm]
+        \begin{tikzpicture}[scale=0.68,
+          var/.style={circle, draw=slateink, fill=white, thick, minimum size=0.58cm, font=\tiny\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=white, thick, minimum size=0.14cm, inner sep=0pt}
+        ]
+          \node[var] (WA) at (-1.5, 1.2) {WA};
+          \node[var] (NT) at (-0.4, 2.0) {NT};
+          \node[var, fill=codegreen!45] (SA) at (-0.4, 0.3) {SA};
+          \node[var, fill=codered!45] (Q) at (0.8, 1.7) {Q};
+          \node[var] (NSW) at (1.7, 0.3) {NSW};
+          \node[var] (V) at (0.6, -0.8) {V};
+          \node[var] (T) at (0.6, -1.8) {T};
+          \draw (WA)--node[fac]{}(NT)--node[fac]{}(SA)--node[fac]{}(WA);
+          \draw (NT)--node[fac]{}(Q)--node[fac]{}(NSW)--node[fac]{}(V)--node[fac]{}(SA);
+          \draw (SA)--node[fac]{}(Q); \draw (SA)--node[fac]{}(NSW);
+
+          \draw[-{Stealth[length=2.3mm]}, very thick, hcmusblue] (2.3, 0.4) -- (3.1, 0.4);
+
+          \node[var, draw=hcmusblue] (WA2) at (3.7, 1.2) {WA};
+          \node[var, draw=hcmusblue] (NT2) at (4.8, 2.0) {NT};
+          \node[var, draw=warnamber] (NSW2) at (6.5, 0.3) {NSW};
+          \node[var, draw=warnamber] (V2) at (5.4, -0.8) {V};
+          \node[var, draw=codegreen] (T2) at (5.4, -1.8) {T};
+          \draw (WA2)--node[fac]{}(NT2); \draw (NSW2)--node[fac]{}(V2);
+          \draw (WA2)--+(0.4,-0.4) node[fac]{};
+          \draw (NT2)--+(0.5,-0.1) node[fac]{}; \draw (NT2)--+(0,-0.5) node[fac]{};
+          \draw (NSW2)--+(-0.5,0.4) node[fac]{}; \draw (NSW2)--+(-0.6,0) node[fac]{};
+          \draw (V2)--+(-0.4,0.4) node[fac]{};
+        \end{tikzpicture}
+      \end{center}
+      \vspace{0.05cm}
+      \begin{exampleblock}{6 nhân tử một ngôi mới sinh ra}
+        \scriptsize
+        Từ $Q=\text{R}$: $[\text{NT} \neq \text{R}], \; [\text{NSW} \neq \text{R}]$.\\
+        Từ $\text{SA}=\text{G}$: $[\text{WA} \neq \text{G}], \; [\text{NT} \neq \text{G}], \; [\text{NSW} \neq \text{G}], \; [\text{V} \neq \text{G}]$.\\
+        $\implies$ Tách thành 3 cụm rời nhau: $\{\text{WA, NT}\}$, $\{\text{NSW, V}\}$, $\{\text{T}\}$!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 32: CONDITIONAL INDEPENDENCE
+\begin{frame}{5.6 Độc lập có Điều kiện (Conditional Independence: $A \indep B \mid C$)}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \begin{formulabox}[hcmusblue]
+        \textbf{Định nghĩa: Độc lập có điều kiện ($A \indep B \mid C$)}
+        \footnotesize
+        \begin{itemize}
+          \item Cho $A, B, C$ là một phân hoạch của tập biến $X$.
+          \item $A$ và $B$ \textbf{độc lập có điều kiện} khi biết $C$ nếu phép điều kiện hóa trên $C$ tạo ra đồ thị trong đó $A$ và $B$ độc lập!
+        \end{itemize}
+      \end{formulabox}
+      \vspace{0.12cm}
+      \begin{exampleblock}{Tiêu chuẩn Đường đi Tương đương (Graph Separation)}
+        \footnotesize
+        \[
+          A \indep B \mid C \iff \textbf{Mọi đường đi từ } A \textbf{ sang } B \textbf{ đều phải đi qua } C.
+        \]
+        (Trên đồ thị nhân tử vô hướng, kiểm tra $A \indep B \mid C$ chính là \textbf{bài toán cắt đồ thị}: xóa tập $C$ làm đứt mọi đường đi nối giữa $A$ và $B$!).
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[
+          setA/.style={draw=hcmusblue, fill=hcmusblue!12, thick, ellipse, minimum width=1.6cm, minimum height=2.2cm, font=\small\bfseries},
+          setC/.style={draw=codered, fill=codered!15, line width=1.3pt, rounded corners=6pt, minimum width=1.1cm, minimum height=2.4cm, font=\small\bfseries},
+          setB/.style={draw=codegreen, fill=codegreen!12, thick, ellipse, minimum width=1.6cm, minimum height=2.2cm, font=\small\bfseries}
+        ]
+          \node[setA] (A) at (-2.0, 0) {$A$};
+          \node[setC] (C) at (0, 0) {$C$};
+          \node[setB] (B) at (2.0, 0) {$B$};
+          \draw[thick, slateink, dashed] (-1.5, 0.5) -- (0, 0.6) -- (1.5, 0.4);
+          \draw[thick, slateink, dashed] (-1.5, -0.4) -- (0, -0.5) -- (1.5, -0.3);
+          \node[font=\scriptsize\bfseries, text=codered] at (0, -1.55) {$C$ chặn mọi đường nối $A \leftrightarrow B$};
+        \end{tikzpicture}\\[0.25cm]
+        \begin{formulabox}[codegreen]
+          \scriptsize
+          \centering
+          \textbf{Trên Bản đồ Úc:}\\[2pt]
+          $\{\text{WA, NT}\} \indep \{\text{V, NSW, T}\} \;\big|\; \{\text{SA, Q}\}$
+        \end{formulabox}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 33: MARKOV BLANKET
+\begin{frame}{5.7 Chăn Markov (Markov Blanket): Tập Che chắn Nhỏ nhất}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \begin{formulabox}[codegreen]
+        \textbf{Định nghĩa: Markov Blanket}\\
+        Cho tập con biến $A \subseteq X$. Định nghĩa $\mathrm{MarkovBlanket}(A)$ là tập tất cả các \textbf{đỉnh láng giềng} của $A$ (có chung nhân tử với ít nhất 1 biến thuộc $A$) nhưng không nằm trong $A$.
+      \end{formulabox}
+      \vspace{0.12cm}
+      \begin{block}{Mệnh đề Cô lập Cục bộ}
+        \footnotesize
+        Đặt $C = \mathrm{MarkovBlanket}(A)$ và $B = X \setminus (A \cup C)$. Khi đó:
+        \[
+          A \indep B \mid \mathrm{MarkovBlanket}(A)
+        \]
+        $\bullet$ \textbf{Liên hệ Gibbs Sampling:} Khi cập nhật biến $X_i$, $\mathbb{P}(X_i \mid X_{-i}) = \mathbb{P}(X_i \mid \mathrm{MB}(X_i))$! Markov Blanket càng nhỏ, đồ thị càng dễ tính toán.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.72]
+          \fill[hcmusblue!18, draw=slateink, thick] (0,0) ellipse (2.6cm and 1.35cm);
+          \fill[codegreen!75!black, draw=slateink, thick] (-0.45,0) circle (0.98cm);
+          \fill[codered!22, draw=slateink, thick] (-0.45,0) circle (0.58cm);
+          \node[font=\normalsize\bfseries] at (-0.45, 0) {$A$};
+          \node[font=\footnotesize\bfseries, text=white] at (-0.45, 0.78) {$C$};
+          \node[font=\normalsize\bfseries, text=hcmusblue] at (1.55, 0.25) {$B$};
+          \node[font=\scriptsize\bfseries, text=codegreen!60!black] at (1.35, -0.55) {$C = \mathrm{MB}(A)$};
+          \draw[-{Stealth[length=1.8mm]}, thick, codegreen!60!black] (0.65, -0.45) -- (0.35, -0.25);
+        \end{tikzpicture}\\[0.15cm]
+        % Two examples side by side from CS221 slide 57!
+        \begin{tikzpicture}[scale=0.56,
+          var/.style={circle, draw=slateink, fill=white, thick, minimum size=0.52cm, font=\tiny\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=white, minimum size=0.1cm, inner sep=0pt}
+        ]
+          % Example 1: A = {V}
+          \node[var] (WA) at (-1.5, 1.2) {WA};
+          \node[var] (NT) at (-0.4, 2.0) {NT};
+          \node[var, fill=codegreen!45] (SA) at (-0.4, 0.3) {SA};
+          \node[var] (Q) at (0.8, 1.7) {Q};
+          \node[var, fill=codegreen!45] (NSW) at (1.7, 0.3) {NSW};
+          \node[var, line width=1.5pt, draw=codered, fill=codered!15] (V) at (0.6, -0.8) {V};
+          \node[var] (T) at (0.6, -1.8) {T};
+          \draw (WA)--(NT)--(SA)--(WA); \draw (NT)--(Q)--(NSW)--(V)--(SA); \draw (SA)--(Q); \draw (SA)--(NSW);
+          \node[font=\tiny\bfseries] at (0.2, -2.55) {$A=\{\text{V}\} \Rightarrow \mathrm{MB}=\{\text{SA, NSW}\}$};
+
+          % Example 2: A = {WA, NT}
+          \begin{scope}[xshift=5.6cm]
+            \node[var, line width=1.5pt, draw=codered, fill=codered!15] (WA2) at (-1.5, 1.2) {WA};
+            \node[var, line width=1.5pt, draw=codered, fill=codered!15] (NT2) at (-0.4, 2.0) {NT};
+            \node[var, fill=codegreen!45] (SA2) at (-0.4, 0.3) {SA};
+            \node[var, fill=codegreen!45] (Q2) at (0.8, 1.7) {Q};
+            \node[var] (NSW2) at (1.7, 0.3) {NSW};
+            \node[var] (V2) at (0.6, -0.8) {V};
+            \node[var] (T2) at (0.6, -1.8) {T};
+            \draw (WA2)--(NT2)--(SA2)--(WA2); \draw (NT2)--(Q2)--(NSW2)--(V2)--(SA2); \draw (SA2)--(Q2); \draw (SA2)--(NSW2);
+            \node[font=\tiny\bfseries] at (0.2, -2.55) {$A=\{\text{WA, NT}\} \Rightarrow \mathrm{MB}=\{\text{SA, Q}\}$};
+          \end{scope}
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 34: USING CONDITIONAL INDEPENDENCE FOR EXPONENTIAL SPEEDUP
+\begin{frame}{5.8 Ứng dụng Độc lập có điều kiện: Giảm từ Hàm mũ về Tuyến tính}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Chiến lược Điều kiện hóa Nút cổ chai (Cutset)}
+        \footnotesize
+        Dù chưa biết giá trị của $X_1$, ta chủ động \textbf{thử mọi giá trị} $v \in \{\text{R}, \text{G}, \text{B}\}$ của nút trung tâm $X_1$:
+        \begin{enumerate}
+          \item Cố định $X_1 = v \implies X_2, \dots, X_7$ rời nhau hoàn toàn!
+          \item Tìm cực đại (hoặc tổng biên) độc lập trên từng lá trong $O(n \cdot d)$.
+          \item Lấy $\max$ (hoặc $\sum$) qua $d$ trường hợp của $X_1$:
+        \end{enumerate}
+      \end{block}
+      \vspace{0.08cm}
+      \centering\scriptsize
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{ccc}
+        \toprule
+        Giả thiết $X_1 = v$ & Trọng số tốt nhất phần còn lại & Kết luận \\
+        \midrule
+        $X_1 = \textcolor{codered}{\mathbf{R}}$ & $3$ & \\
+        \rowcolor{codegreen!15}
+        $X_1 = \textcolor{codegreen}{\mathbf{G}}$ & $\mathbf{6}$ & \textbf{Max Weight $= 6$} \\
+        $X_1 = \textcolor{hcmusblue}{\mathbf{B}}$ & $1$ & \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \includegraphics[width=\textwidth]{figures/complexity_exponential_vs_linear.png}
+      \vspace{-0.15cm}
+      \begin{formulabox}[hcmusblue]
+        \scriptsize
+        Tổng quát với nút thắt kích thước $c$ (Cutset Conditioning): Độ phức tạp giảm từ $\mathbf{O(d^n)}$ xuống $\mathbf{O(d^c \cdot n \cdot d)}$!
+      \end{formulabox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SECTION 6: TỔNG KẾT & THẢO LUẬN
+% =========================================================================
+\section{Tổng kết \& Thảo luận}
+
+% SLIDE 35: COMPREHENSIVE VISUAL SUMMARY CHEAT-SHEET
+\begin{frame}{6.1 Bản đồ Tổng kết Toàn diện về Mạng Markov}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{1. Mô hình \& Xác suất}
+        \scriptsize
+        $\bullet$ \textbf{Trọng số Factor Graph:}
+        \[ \mathrm{Weight}(x) = \prod_{j=1}^m f_j(x) \ge 0 \]
+        $\bullet$ \textbf{Phân phối đồng thời:}
+        \[ \mathbb{P}(X=x) = \frac{\mathrm{Weight}(x)}{Z} \]
+        $\bullet$ \textbf{Xác suất biên (Marginal):}
+        \[ \mathbb{P}(X_i=v) = \sum_{x: x_i=v} \mathbb{P}(X=x) \]
+        $\bullet$ Khác với $\arg\max_x \mathrm{Weight}(x)$ do hiệu ứng \textit{Sức mạnh số đông}!
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{exampleblock}{2. Suy diễn: Gibbs Sampling}
+        \scriptsize
+        $\bullet$ Thuộc họ \textbf{MCMC} -- xấp xỉ xác suất biên không cần tính $Z$.\\[3pt]
+        $\bullet$ \textbf{Cập nhật cục bộ:}
+        \[ \mathbb{P}(X_i=v \mid X_{-i}) \propto \prod_{f \in \mathcal{F}_i} f(x_{-i}, v) \]
+        $\bullet$ \textbf{Đối chiếu với ICM:} ICM chọn $\arg\max$ nên bị kẹt cực trị cục bộ; Gibbs lấy mẫu ngẫu nhiên nên hội tụ về phân phối thật khi mọi $f_j > 0$.
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{alertblock}{3. Cấu trúc \& Độc lập}
+        \scriptsize
+        $\bullet$ \textbf{Độc lập $A \indep B$:} Không có cạnh nối $\to$ giải rời từng phần.\\[3pt]
+        $\bullet$ \textbf{Conditioning $X_i = v$:} Xóa $X_i$, hạ bậc nhân tử $f_j \to g_j$.\\[3pt]
+        $\bullet$ \textbf{Độc lập có điều kiện:} $A \indep B \mid C$ khi $C$ chặn mọi đường đi $A \leftrightarrow B$.\\[3pt]
+        $\bullet$ \textbf{Markov Blanket $\mathrm{MB}(A)$:} Tập láng giềng nhỏ nhất cô lập $A$ khỏi phần còn lại.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 36: THANK YOU & Q&A
+\begin{frame}
+  \begin{center}
+    \vspace{0.4cm}
+    {\Huge\textbf{\textcolor{hcmusblue}{Cảm ơn Thầy và các bạn!}}}\\[0.45cm]
+    {\large \textit{Rất mong nhận được câu hỏi và góp ý thảo luận cho bài trình bày}}\\[0.55cm]
+    \begin{tikzpicture}
+      \node[draw=hcmusblue, fill=codebg, rounded corners=6pt, inner sep=10pt, text width=10.2cm, align=center] {
+        {\LARGE\textbf{\textcolor{hcmusblue}{Q \& A}}}\\[0.25cm]
+        {\normalsize\textbf{Vương Thành Phát} --- MSSV: \texttt{25122034} --- Lớp: \texttt{25TNT1}}\\[0.12cm]
+        {\footnotesize Khoa Công nghệ Thông tin -- Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM}
+      };
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\end{document}
