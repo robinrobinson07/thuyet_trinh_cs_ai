@@ -1,0 +1,50 @@
+giay	loi_dan	diem_can_chi
+30	Hỏi lớp một câu mở đầu: nếu cảm biến báo vật thể ở ba vị trí liên tiếp, ta có nên tin cả ba số đo như nhau? Giữ lại câu hỏi để quay về ở phần theo dõi vật thể.	Mở bằng câu hỏi, rồi chỉ vào tên chủ đề.
+40	Đi theo một ví dụ từ lúc dựng nhân tử đến lúc lấy mẫu. Cuối buổi ta sẽ đổi vai, từ người tính xác suất sang người chọn tiêu chí cho sản phẩm.	Chỉ lần lượt vào chặng 1, 4 và 6. Để lớp tự đọc các mục nhỏ.
+45	Tưởng tượng mỗi trạng thái phải ghi đủ kiến thức của từng người trong lớp. Viết thành từng biến cho phép mô tả quan hệ cục bộ giữa những người có học chung.	Chỉ vị trí CSP và Markov trên trục biểu diễn.
+65	Chọn Thái và Phát. Vì hai bạn học chung, ta giả định câu trả lời của họ thường giống nhau. Mỗi biến ghi hiểu đúng hay sai. Một cạnh biểu diễn giả định về cặp đó.	Đi theo một cạnh liền. Đường đứt đánh dấu cặp không có nhân tử trực tiếp.
+65	Nếu hai bạn hiểu khác nhau, loại hẳn trường hợp ấy có hợp lý không? Bảng cho phép giữ lại trường hợp này với trọng số 1, trong khi trường hợp giống nhau được 10.	Chỉ đúng hai dòng trong bảng điểm rồi quay sang nút vuông.
+55	Một vòng tròn giữ một giá trị. Một ô vuông cho biết cách chấm một nhóm biến. Hỏi f₂ cần đọc mấy giá trị trước khi tra được điểm.	Dùng tay đi từ f₂ đến X₁ và X₂.
+55	Cho lớp nhìn tam giác bên trái trước. Cả một bảng ba biến và ba bảng hai biến đều có thể tạo cùng hình tam giác khi chỉ giữ lại quan hệ giữa các biến.	So số ô vuông của hai đồ thị nhân tử.
+60	Lấy dòng đỏ–xanh. Nhân tử đầu cho 2, nhân tử yêu cầu khác màu cho 1, nên trọng số là 2. Nếu cả hai cùng đỏ, thừa số bằng 0 loại cấu hình đó.	Chỉ lần lượt vào các ô trên cùng một hàng.
+115	Ba lần đo cho 0, 2, 2. Ta muốn biết vật thể thực đi qua đâu. Có hai nguồn thông tin: gần số đo và đi quãng ngắn giữa hai thời điểm.	Bắt đầu từ ba số đo. Theo một nhân tử quan sát và một nhân tử chuyển tiếp.
+115	Cho lớp thử quỹ đạo 0, 2, 2 trước. Dù khớp cả ba số đo, bước nhảy 0 sang 2 nhận trọng số 0. Đối chiếu với 1, 2, 2 rồi hỏi trọng số 8 chiếm bao nhiêu trong tổng.	Chỉ dòng bằng 0 trước, sau đó mới chỉ dòng bằng 8.
+65	Mỗi cấu hình có một trọng số. Cộng toàn bộ được Z. Khi tổng dương, chia từng trọng số cho Z cho một phân phối có tổng bằng 1.	Đi từ tích các nhân tử đến phân số ở giữa slide.
+80	Cộng sáu trọng số dương được 26. Quỹ đạo tốt nhất chỉ có 8 phần trong 26, khoảng 31%. Nếu phải báo độ chắc chắn, ta còn phải tính đến năm quỹ đạo kia.	Chỉ cột cao nhất và đặt nó cạnh tổng.
+95	Nếu chỉ hỏi thời điểm thứ hai, gom các quỹ đạo đi qua vị trí 1. Bốn hàng, mỗi hàng trọng số 4, cộng thành 16. Hai hàng đi qua 2 cộng thành 10.	Khoanh nhóm bốn hàng trước khi nói kết quả.
+95	Hỏi lớp vật thể nhiều khả năng ở đâu lúc thứ hai. Quỹ đạo đơn lẻ tốt nhất đi qua 2. Khi tính tất cả quỹ đạo, 1 lại chiếm 16 phần trong 26.	Trỏ hai vị trí trên cùng trục thời gian. Dừng để lớp giải thích.
+45	Nếu cần xếp một lịch đáp ứng các ràng buộc, ta có thể dừng khi tìm được lịch hợp lệ. Nếu cần biết một tiết cụ thể thường xuất hiện ở đâu theo phân phối, ta phải cộng qua nhiều lịch.	Tập trung vào hàng câu hỏi và hàng chuẩn hóa.
+45	Mỗi ô chứa một spin nhận một trong hai giá trị. Nhìn hai ô kề nhau: khi β dương, hai spin cùng dấu có trọng số lớn hơn hai spin trái dấu.	Từ ảnh mạt sắt chuyển sang đúng một cặp ô.
+40	Yêu cầu lớp so ảnh ở hai đầu. Khi mức ưu tiên hai spin cùng dấu tăng, các vùng cùng màu có xu hướng lớn hơn. Đây là những cấu hình mô phỏng.	Chỉ một vùng đồng màu có thể nhận ra từ xa.
+40	Đọc tỉ số giữa trọng số cùng dấu và trái dấu. Dùng đồ thị để minh họa sự thay đổi mức trật tự. Ngưỡng trên hình gắn với mô hình Ising lưới vuông lý tưởng trong giới hạn hệ lớn.	Nêu điều kiện của mô hình, sau đó chuyển sang ảnh.
+80	Xem một ô chưa có dữ liệu. Nếu biết ba ô bên cạnh cùng màu thì ta có lý do thiên về màu ấy. Nhân tử quan sát và nhân tử láng giềng trả lời hai câu hỏi khác nhau.	Chỉ ô dấu hỏi, sau đó chỉ bốn ô kề cạnh.
+65	So chi tiết nhỏ trong các hình. Làm mượt quá mạnh có thể xóa nét thật. Phân biệt một mẫu ảnh với ảnh trung bình thu được qua nhiều mẫu.	Chỉ cùng một chi tiết trên hai ảnh trước khi đọc tham số.
+50	Ở bài theo dõi, số đo gắn vào từng thời điểm. Ở ảnh, quan sát gắn vào từng điểm ảnh. Cả hai còn dùng nhân tử liên kết láng giềng để mô tả tính liên tục.	Đối chiếu cạnh trên chuỗi một chiều với cạnh trên lưới.
+85	Liệt kê toàn bộ ảnh nhị phân 30 × 30 đòi hỏi xét 2 mũ 900 cách gán. Gibbs bắt đầu từ một cấu hình và chỉ lấy mẫu lại một biến tại mỗi bước.	Đi theo biến đang tô màu qua ba hình.
+85	Giữ mọi biến khác cố định. Với mỗi giá trị ứng viên của biến đang xét, những nhân tử ở xa đều giống nhau, nên rút gọn được trong phép chuẩn hóa cục bộ.	Chỉ Z trước, rồi chỉ nhóm nhân tử không chứa biến cần cập nhật.
+105	Với ba trọng số 1, 2, 2, chia cho tổng 5. Trục số tạo thành ba khoảng dài 0,2, 0,4 và 0,4. Mời lớp đặt giá trị 0,77 vào đúng khoảng.	Chỉ 0,77 trên trục rồi mới đọc giá trị được lấy mẫu.
+125	Ở cấu hình khởi đầu, hãy tính riêng lần cập nhật X₂ sau khi X₁ đã thành 1. Trọng số cho 1 và 2 lần lượt là 4 và 2. Dù 1 dễ xuất hiện hơn, ta vẫn có thể lấy được 2.	Che các hàng còn lại khi tập, nói thật chậm ở hàng giữa.
+110	Đếm hàng xóm của ô ẩn. Ba ô bằng 1 và một ô bằng 0. Điền 1 được trọng số 8, điền 0 được 2. Hỏi xác suất sau chuẩn hóa và đợi câu trả lời 80%.	Di chuyển từ từng ô kề sang hai tích trong bảng.
+80	ICM luôn chọn giá trị có điểm cao nhất ở bước hiện tại. Gibbs đôi lúc chọn phương án thấp điểm hơn. Với chuỗi phù hợp, tần suất các mẫu giúp ước lượng xác suất biên.	Dùng cảnh quan chỉ sự khác nhau giữa chọn cực đại và lấy mẫu.
+60	Với bốn biến mỗi biến chỉ có nhân tử riêng, thay một biến không ảnh hưởng điểm của biến khác. Ta giải bốn bài nhỏ rồi ghép kết quả.	Chỉ khoảng trống giữa hai thành phần.
+50	Tasmania không có ràng buộc giáp ranh với các bang trên đất liền. Trong mô hình tô màu này, việc chọn màu cho đảo có thể xử lý riêng.	Dùng ngón tay chỉ đảo rồi lùi lại để thấy toàn bản đồ.
+65	Đặt một trưởng nhóm ở giữa đồ thị sao. Hai thành viên ở hai đầu còn có đường nối qua trưởng nhóm. Hỏi lớp điều gì thay đổi nếu đã biết giá trị của người ở giữa.	Tô hoặc trỏ vào nút trung tâm, dừng trước khi nêu đáp án.
+80	Giữ X₂ bằng B. Trong bảng hai biến chỉ còn hai ô phù hợp, mang giá trị 7 và 2. Chúng tạo một nhân tử một biến cho X₁.	Chỉ hai hàng có X₂ bằng B và bảng thu gọn.
+90	Giả sử đã biết màu của Queensland và South Australia. Dò các đường nối còn lại giữa các bang. Ta thu được hai cụm trên đất liền và đảo Tasmania.	Chỉ hai vùng được cố định rồi lần theo ba cụm.
+85	Nếu mọi đường từ A sang B đi qua C, khi biết C thì đồ thị bảo đảm A và B độc lập có điều kiện. Có đường nối chỉ cho ta biết tiêu chuẩn tách chưa đủ để kết luận.	Theo một đường qua C rồi quay lại bản đồ Úc.
+75	Tìm các biến có chung nhân tử với Victoria. Sau khi cố định các láng giềng ấy, phần còn lại không đổi phân phối điều kiện của Victoria. Đây cũng là lý do Gibbs cập nhật cục bộ.	Bắt đầu với Victoria, sau đó mới nhìn ví dụ hai bang.
+90	Trong hình sao, lần lượt thử mỗi màu của nút giữa. Với mỗi màu, các lá tách được và xử lý riêng. Chi phí n nhân d bình phương gắn với cấu trúc hình sao và nhân tử cặp này.	Chỉ mỗi lần cố định màu trung tâm. Tránh khái quát sang mọi đồ thị.
+45	@tex	Chỉ nét bút trên bản thiết kế. Nhắc lại hai kết quả 80% và 50% bằng lời.
+40	@tex	Giữ ảnh sản phẩm trên màn hình trong lúc lớp nghĩ ra một lời chào.
+50	@tex	Đọc bản dịch rồi chỉ đúng ô “I need a safe space for something” trên ảnh.
+45	@tex	Đi từ biểu tượng bản đồ sang biểu tượng bên phải. Gọi tên hai bước.
+65	@tex	Chỉ vị trí micro được nêu. Hỏi ai có thể nghe rõ và ai có thể bị bỏ sót.
+65	@tex	Đổi từ trang trước sang trang này khi nói tới phụ đề. Chỉ hai dòng lời giảng vừa xuất hiện.
+65	@tex	Che cột giải thích khi tập. Để lớp đoán nguồn thiên lệch từ từng tình huống.
+75	@tex	Chỉ câu gốc và số 0,99. Phân biệt điểm do hệ thống xuất ra với quyết định của người duyệt.
+70	@tex	Đọc nguyên văn hai câu. Chờ một bạn nêu người chịu tác động ở tình huống thứ hai.
+80	@tex	Chỉ vào từng chân dung khi đổi chatbot. Kết bằng câu hỏi màu xanh.
+65	@tex	Cho lớp một lượt phát biểu trước khi sang bảng đáp án.
+85	@tex	Đọc theo từng hàng ngang, bắt đầu bằng phương án giảng viên đọc lại câu hỏi.
+80	Quay lại hai câu hỏi đầu buổi. Trọng số và xác suất cho biết mô hình đánh giá quỹ đạo thế nào. Ở sản phẩm thực tế, định nghĩa về điều đáng bảo vệ lại quyết định ta đo cái gì. Mời lớp chọn một ví dụ muốn hỏi thêm.	Chỉ lần lượt 8/26, 16/26 và câu hỏi cuối trang.
+240	Dành thời gian cho câu hỏi. Nếu lớp im lặng, hỏi: khi nào lựa chọn từ kết quả MAP khác với lựa chọn từ biên? Nếu còn thời gian, mời một bạn nêu hệ quả của việc lưu giọng người hỏi.	Để nguyên trang Q&A. Có thể quay về trang 14 hoặc 46 theo câu hỏi.

@@ -1,0 +1,122 @@
+\section{Định nghĩa Mạng Markov \& Suy diễn Xác suất biên}
+
+% SLIDE 9: FORMAL DEFINITION OF MARKOV NETWORK
+\begin{frame}{2.1 Định nghĩa chính thức Mạng Markov (Markov Network)}
+  \begin{formulabox}[hcmusblue]
+    \textbf{Định nghĩa:} Mạng Markov là một đồ thị nhân tử xác định \textbf{phân phối xác suất đồng thời} trên các biến ngẫu nhiên $X = (X_1, \dots, X_n)$:
+    \[
+      \mathbb{P}(X = x) = \frac{\mathrm{Weight}(x)}{Z} = \frac{1}{Z} \prod_{j=1}^{m} f_j(x), \qquad \text{trong đó } Z = \sum_{x'} \mathrm{Weight}(x')
+    \]
+  \end{formulabox}
+  \vspace{0.2cm}
+  \begin{center}
+    \begin{tikzpicture}[
+      pbox/.style={draw=hcmusblue, fill=codebg, rounded corners=4pt, minimum height=1.15cm, text width=3.15cm, align=center, font=\footnotesize},
+      arr/.style={-{Stealth[length=2.5mm]}, very thick, draw=hcmusblue}
+    ]
+      \node[pbox] (b1) {\textbf{1. Nhân tử cục bộ}\\$f_1(x), \dots, f_m(x) \ge 0$};
+      \node[pbox, right=1.45cm of b1] (b2) {\textbf{2. Trọng số gán}\\$\mathrm{Weight}(x) = \prod_j f_j(x)$};
+      \node[pbox, fill=codegreen!12, draw=codegreen, right=1.45cm of b2] (b3) {\textbf{3. Phân phối chuẩn hóa}\\$\mathbb{P}(X=x) \in [0,1], \sum \mathbb{P}=1$};
+
+      \draw[arr] (b1) -- node[above, font=\scriptsize\bfseries] {Nhân tích} (b2);
+      \draw[arr, draw=codegreen] (b2) -- node[above, font=\scriptsize\bfseries, text=codegreen!80!black] {Chia cho $Z$} (b3);
+    \end{tikzpicture}
+  \end{center}
+  \vspace{0.08cm}
+  {\footnotesize \textbf{Hằng số chuẩn hóa $Z$} (còn gọi là \textit{Hàm phân hoạch -- Partition Function}) đảm bảo tổng xác suất trên mọi cấu hình khả dĩ bằng đúng $1$.}
+\end{frame}
+
+% SLIDE 10: JOINT DISTRIBUTION OF OBJECT TRACKING
+\begin{frame}{2.2 Phân phối đồng thời của Object Tracking ($Z = 26$)}
+  \begin{center}
+    \includegraphics[height=4.3cm]{figures/object_tracking_joint.png}
+  \end{center}
+  \vspace{-0.1cm}
+  \begin{formulabox}[warnamber]
+    \footnotesize
+    \centering
+    $Z = 4 + 4 + 4 + 4 + 2 + 8 = \mathbf{26}$ \quad $\Longrightarrow$ \quad Phép gán cực đại $(1, 2, 2)$ chỉ chiếm $\mathbf{8/26 \approx 30.8\%}$ tổng xác suất! (Gần $70\%$ rơi vào các quỹ đạo khác).
+  \end{formulabox}
+\end{frame}
+
+% SLIDE 11: MARGINAL PROBABILITIES DEFINITION
+\begin{frame}{2.3 Xác suất biên (Marginal Probabilities): Truy vấn cục bộ}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \begin{formulabox}[codegreen]
+        \textbf{Định nghĩa: Xác suất biên của $X_i = v$}
+        \[
+          \mathbb{P}(X_i = v) = \sum_{x : x_i = v} \mathbb{P}(X = x)
+        \]
+      \end{formulabox}
+      \vspace{0.15cm}
+      \begin{block}{Ý nghĩa xác suất (Summing out)}
+        \footnotesize
+        \begin{itemize}
+          \item Chỉ hỏi về \textbf{một biến đơn lẻ} $X_i$ (ví dụ: vị trí tại $t=2$), cộng gộp qua mọi giá trị của các biến ẩn $X_{-i}$.
+          \item Dù không chỉ định giá trị cho $X_{-i}$, chúng \textbf{vẫn ảnh hưởng gián tiếp} tới $X_i$ thông qua tích các nhân tử trong $\mathrm{Weight}(x)$!
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \textbf{\footnotesize Cộng gộp biên cho biến $X_2$}\\[0.15cm]
+      \scriptsize
+      \renewcommand{\arraystretch}{1.22}
+      \begin{tabular}{ccccc}
+        \toprule
+        $x_1$ & $\mathbf{x_2}$ & $x_3$ & $\mathrm{Weight}$ & $\mathbb{P}(X=x)$ \\
+        \midrule
+        \rowcolor{hcmusblue!12} 0 & \textbf{\textcolor{hcmusblue}{1}} & 1 & 4 & $4/26 \approx 0.15$ \\
+        \rowcolor{hcmusblue!12} 0 & \textbf{\textcolor{hcmusblue}{1}} & 2 & 4 & $4/26 \approx 0.15$ \\
+        \rowcolor{hcmusblue!12} 1 & \textbf{\textcolor{hcmusblue}{1}} & 1 & 4 & $4/26 \approx 0.15$ \\
+        \rowcolor{hcmusblue!12} 1 & \textbf{\textcolor{hcmusblue}{1}} & 2 & 4 & $4/26 \approx 0.15$ \\
+        \midrule
+        \rowcolor{warnamber!15} 1 & \textbf{\textcolor{warnamber}{2}} & 1 & 2 & $2/26 \approx 0.08$ \\
+        \rowcolor{warnamber!15} 1 & \textbf{\textcolor{warnamber}{2}} & 2 & 8 & $8/26 \approx 0.31$ \\
+        \bottomrule
+      \end{tabular}\\[0.18cm]
+      {\footnotesize
+        $\textcolor{hcmusblue}{\mathbf{\mathbb{P}(X_2 = 1) = 16/26 \approx 0.62}}$\\[2pt]
+        $\textcolor{warnamber}{\mathbf{\mathbb{P}(X_2 = 2) = 10/26 \approx 0.38}}$
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 14: STRENGTH IN NUMBERS PARADOX (ZOOMED)
+\begin{frame}{2.4 Hiện tượng ``Sức mạnh số đông'' (MAP vs. Marginal)}
+  \begin{center}
+    \includegraphics[width=0.96\textwidth, height=4.95cm, keepaspectratio]{figures/object_tracking_plot.png}
+  \end{center}
+  \vspace{-0.05cm}
+  \begin{formulabox}[codered]
+    \footnotesize\centering
+    \textbf{MAP toàn quỹ đạo:} $(1, \mathbf{2}, 2)$ ($30.8\%$) \quad $\neq$ \quad \textbf{Xác suất biên tại $t=2$:} $\mathbf{X_2 = 1}$ ($61.5\% > 38.5\%$ nhờ 4 quỹ đạo gộp lại!)
+  \end{formulabox}
+\end{frame}
+
+% SLIDE 15: COMPARISON CSP vs MARKOV NET (NO BAYES NET, CLEAN CONTRAST)
+\begin{frame}{2.5 Đối chiếu: Đồ thị ràng buộc (CSP) vs. Mạng Markov (MRF)}
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.55}
+    \resizebox{0.96\linewidth}{!}{%
+    \begin{tabular}{p{3.4cm} p{4.7cm} p{5.1cm}}
+      \toprule
+      \textbf{Đặc trưng} & \textbf{CSP (Đồ thị có ràng buộc)} & \textbf{\textcolor{hcmusblue}{Markov Network (MRF)}} \\
+      \midrule
+      \textbf{Đối tượng biến} & Biến quyết định (Variables) & \textbf{Biến ngẫu nhiên} (Random Variables) \\
+      \textbf{Cấu trúc đồ thị} & Đồ thị vô hướng / Factor Graph & \textbf{Đồ thị vô hướng / Factor Graph} \\
+      \textbf{Đại lượng cục bộ} & Ràng buộc cứng $\{0,1\}$ / mềm $f_j \ge 0$ & Nhân tử không âm $f_j(X) \ge 0$ (độ tương thích) \\
+      \textbf{Chuẩn hóa $Z$} & Không chuẩn hóa (chỉ giữ trọng số) & Chia cho $Z = \sum_{x'} \mathrm{Weight}(x')$ để tổng $= 1$ \\
+      \textbf{Mục tiêu / Truy vấn} & Tìm 1 phép gán $\arg\max_x \mathrm{Weight}(x)$ & Tính phân phối \& \textbf{Xác suất biên} $\mathbb{P}(X_i = v)$ \\
+      \textbf{Thuật toán tiêu biểu} & Backtracking, AC-3, Local Search (ICM) & Cộng gộp biên, Gibbs Sampling (MCMC), Conditioning \\
+      \bottomrule
+    \end{tabular}}
+  \end{center}
+\end{frame}
+
+% =========================================================================
+% SECTION 3: ỨNG DỤNG KINH ĐIỂN
+% =========================================================================

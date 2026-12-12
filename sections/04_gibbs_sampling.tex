@@ -1,0 +1,269 @@
+\section{Suy diễn Xấp xỉ: Lấy mẫu Gibbs (Gibbs Sampling)}
+
+% SLIDE 20: GIBBS SAMPLING CORE IDEA
+\begin{frame}{4.1 Ý tưởng cốt lõi của Lấy mẫu Gibbs (Gibbs Sampling)}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Mục tiêu \& Tư duy thiết kế}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Động lực:} Tính chính xác $Z$ tốn $\mathbf{O(d^n)}$ (ví dụ ảnh $30\times 30$ có $2^{900} \gg 10^{80}$ cấu hình) $\implies$ cần xấp xỉ $\mathbb{P}(X_i = v)$.
+          \item \textbf{Kế thừa Local Search:} Duy trì phép gán đầy đủ $x = (x_1, \dots, x_n)$ và chỉ \textbf{cập nhật từng biến một}.
+          \item \textbf{Khác biệt quyết định:} Thay vì chọn tham lam giá trị lớn nhất, ta \textbf{lấy mẫu ngẫu nhiên} biến $X_i$ theo xác suất có điều kiện khi cố định $X_{-i} = x_{-i}$!
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.82,
+          var/.style={circle, draw=codered, fill=codered!12, line width=1.3pt, minimum size=0.68cm, font=\scriptsize\bfseries},
+          fix/.style={circle, draw=slateink, fill=slateink!25, thick, minimum size=0.68cm, font=\scriptsize\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=white, thick, minimum size=0.18cm, inner sep=0pt}
+        ]
+          \node[var] (a1) at (0, 2.3) {$X_1$};
+          \node[fix] (a2) at (1.6, 2.3) {$x_2$};
+          \node[fix] (a3) at (3.2, 2.3) {$x_3$};
+          \draw (a1) -- node[fac]{} (a2) -- node[fac]{} (a3);
+          \node[right=0.15cm of a3, font=\scriptsize\bfseries, text=codered] {1. Lấy mẫu $X_1 \mid x_2, x_3$};
+
+          \node[fix] (b1) at (0, 1.15) {$x_1$};
+          \node[var] (b2) at (1.6, 1.15) {$X_2$};
+          \node[fix] (b3) at (3.2, 1.15) {$x_3$};
+          \draw (b1) -- node[fac]{} (b2) -- node[fac]{} (b3);
+          \node[right=0.15cm of b3, font=\scriptsize\bfseries, text=codered] {2. Lấy mẫu $X_2 \mid x_1, x_3$};
+
+          \node[fix] (c1) at (0, 0.0) {$x_1$};
+          \node[fix] (c2) at (1.6, 0.0) {$x_2$};
+          \node[var] (c3) at (3.2, 0.0) {$X_3$};
+          \draw (c1) -- node[fac]{} (c2) -- node[fac]{} (c3);
+          \node[right=0.15cm of c3, font=\scriptsize\bfseries, text=codered] {3. Lấy mẫu $X_3 \mid x_1, x_2$};
+        \end{tikzpicture}\\[0.2cm]
+        {\scriptsize \textit{Xám: Giữ cố định ($X_{-i} = x_{-i}$); Đỏ: Biến đang lấy mẫu lại}}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 21: DERIVATION - WHY Z AND NON-NEIGHBOR FACTORS CANCEL OUT
+\begin{frame}{4.2 Biến đổi Toán học: Tại sao $Z$ và Nhân tử xa triệt tiêu?}
+  \begin{formulabox}[hcmusblue]
+    \footnotesize
+    \textbf{Bước 1: Triệt tiêu hằng số chuẩn hóa toàn cục $Z$}
+    \[
+      \mathbb{P}(X_i = v \mid X_{-i} = x_{-i}) = \frac{\mathbb{P}(X_i = v, X_{-i} = x_{-i})}{\mathbb{P}(X_{-i} = x_{-i})}
+      = \frac{\mathrm{Weight}(x_{-i} \cup \{X_i : v\}) \,/\, \strike{Z}}{\sum_{v' \in \mathrm{Domain}_i} \mathrm{Weight}(x_{-i} \cup \{X_i : v'\}) \,/\, \strike{Z}}
+    \]
+  \end{formulabox}
+  \vspace{0.1cm}
+  \begin{formulabox}[codegreen]
+    \footnotesize
+    \textbf{Bước 2: Triệt tiêu mọi nhân tử không phụ thuộc vào $X_i$}\\
+    Tách tích nhân tử thành nhóm \textbf{chứa $X_i$} ($\mathcal{F}_i$) và nhóm \textbf{không chứa $X_i$} ($\mathcal{F}_{-i}$ -- hằng số theo $v$):
+    \[
+      \mathbb{P}(X_i = v \mid X_{-i} = x_{-i}) = \frac{\strike{\left(\prod_{f \in \mathcal{F}_{-i}} f(x_{-i})\right)} \cdot \prod_{f \in \mathcal{F}_i} f(x_{-i} \cup \{X_i : v\})}{\sum_{v'} \strike{\left(\prod_{f \in \mathcal{F}_{-i}} f(x_{-i})\right)} \cdot \prod_{f \in \mathcal{F}_i} f(x_{-i} \cup \{X_i : v'\})}
+      \propto \prod_{f : X_i \in \mathrm{Scope}(f)} f(x_{-i} \cup \{X_i : v\})
+    \]
+  \end{formulabox}
+  \vspace{0.08cm}
+  {\footnotesize $\Longrightarrow$ \textbf{Chi phí cập nhật 1 biến là $O(d \cdot |\mathcal{F}_i|)$} (chỉ phụ thuộc số láng giềng cục bộ, hoàn toàn độc lập với kích thước đồ thị $n$!).}
+\end{frame}
+
+% SLIDE 22: GIBBS SAMPLING PSEUDOCODE & INTERVAL SAMPLING
+\begin{frame}{4.3 Thuật toán Gibbs Sampling \& Cơ chế Quay số Ngẫu nhiên}
+  \begin{columns}[c]
+    \begin{column}{0.57\textwidth}
+      \begin{block}{Thuật toán: Gibbs Sampling}
+        \footnotesize
+        \begin{enumerate}
+          \item \textbf{Khởi tạo:} Gán $x = (x_1, \dots, x_n)$ là một cấu hình hợp lệ bất kỳ ($\mathrm{Weight}(x) > 0$); đặt $\mathrm{count}_i(v) \leftarrow 0$.
+          \item \textbf{Lặp cho đến khi hội tụ:} Với mỗi biến $i = 1, \dots, n$:
+            \begin{itemize}
+              \item Với mỗi $v \in \mathrm{Domain}_i$, tính trọng số cục bộ:
+                \[ w_i(v) = \prod_{f \in \mathcal{F}_i} f(x_{-i} \cup \{X_i : v\}) \]
+              \item Chuẩn hóa cục bộ: $p(v) = \dfrac{w_i(v)}{\sum_{v'} w_i(v')}$.
+              \item Lấy mẫu mới $x_i \sim p(\cdot)$ và cập nhật $\mathrm{count}_i(x_i) \mathrel{+}= 1$.
+            \end{itemize}
+          \item \textbf{Ước lượng biên:} $\hat{\mathbb{P}}(X_i = v) = \dfrac{\mathrm{count}_i(v)}{\sum_{v'} \mathrm{count}_i(v')}$.
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{formulabox}[warnamber]
+        \scriptsize
+        \textbf{Ví dụ lấy mẫu 1 biến $X_2 \in \{0, 1, 2\}$:}
+        \begin{itemize}
+          \item $w_2(0) = 1 \implies p(0) = 1/5 = \mathbf{0.2}$
+          \item $w_2(1) = 2 \implies p(1) = 2/5 = \mathbf{0.4}$
+          \item $w_2(2) = 2 \implies p(2) = 2/5 = \mathbf{0.4}$
+        \end{itemize}
+      \end{formulabox}
+      \vspace{0.25cm}
+      \begin{center}
+        \textbf{\scriptsize Sinh số ngẫu nhiên $u \sim \mathrm{Uniform}(0, 1)$}\\[0.2cm]
+        \begin{tikzpicture}[scale=0.95]
+          \fill[hcmusblue!20] (0, -0.14) rectangle (0.9, 0.14);
+          \fill[codegreen!22] (0.9, -0.14) rectangle (2.7, 0.14);
+          \fill[warnamber!25] (2.7, -0.14) rectangle (4.5, 0.14);
+          \draw[line width=1.4pt, slateink] (0,0) -- (4.5,0);
+          \foreach \x/\lbl in {0/0, 0.9/0.2, 2.7/0.6, 4.5/1.0} {
+            \draw[line width=1.4pt, slateink] (\x,-0.16) -- (\x,0.16) node[above=2pt, font=\scriptsize] {\lbl};
+          }
+          \fill[codered] (3.45, 0) circle (3.5pt);
+          \node[above=9pt, font=\scriptsize\bfseries, text=codered] at (3.45, 0) {$u = 0.77$};
+          \node[below=5pt, font=\scriptsize] at (0.45, 0) {$v=0$};
+          \node[below=5pt, font=\scriptsize] at (1.80, 0) {$v=1$};
+          \node[below=5pt, font=\scriptsize\bfseries, text=codered] at (3.60, 0) {$v=2$};
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 23: STEP-BY-STEP TRACE ON OBJECT TRACKING
+\begin{frame}{4.4 Chạy tay Từng bước: Gibbs Sampling trên Object Tracking}
+  {\footnotesize \textbf{Khởi tạo:} $x^{(0)} = (x_1, x_2, x_3) = (0, 1, 1)$ \quad (Nhắc lại: $o_1=(2,1,0)$, $o_2=o_3=(0,1,2)$, $t_i = 2 - |a-b|$)}
+  \vspace{0.12cm}
+  \begin{center}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{p{2.3cm} p{3.9cm} p{4.2cm} p{2.8cm}}
+      \toprule
+      \textbf{Bước quét biến} & \textbf{Nhân tử cục bộ cần xét} & \textbf{Trọng số cục bộ $w(v)$ cho $v \in \{0, 1, 2\}$} & \textbf{Phân phối \& Mẫu mới} \\
+      \midrule
+      \textbf{1. Cập nhật $X_1$}\newline (cố định $x_2=1, x_3=1$) &
+      $w_1(v) = o_1(v) \cdot t_1(v, 1)$\newline \textcolor{slateink}{(bỏ qua $o_2, t_2, o_3$!)} &
+      $v=0: 2 \cdot 1 = \mathbf{2}$\newline
+      $v=1: 1 \cdot 2 = \mathbf{2}$\newline
+      $v=2: 0 \cdot 1 = \mathbf{0}$ &
+      $p = (0.5, \, 0.5, \, 0)$\newline
+      Giả sử quay được $\mathbf{x_1 = 1}$\newline
+      $\to x = (1, 1, 1)$ \\
+      \midrule
+      \rowcolor{codebg}
+      \textbf{2. Cập nhật $X_2$}\newline (cố định $x_1=1, x_3=1$) &
+      $w_2(v) = t_1(1, v) \cdot o_2(v) \cdot t_2(v, 1)$\newline \textcolor{slateink}{(chỉ xét 3 nhân tử kề $X_2$)} &
+      $v=0: 1 \cdot 0 \cdot 1 = \mathbf{0}$\newline
+      $v=1: 2 \cdot 1 \cdot 2 = \mathbf{4}$\newline
+      $v=2: 1 \cdot 2 \cdot 1 = \mathbf{2}$ &
+      $p = (0, \, \frac{4}{6}, \, \frac{2}{6}) \approx (0, 0.67, 0.33)$\newline
+      Giả sử quay được $\mathbf{x_2 = 2}$\newline
+      $\to x = (1, 2, 1)$ \\
+      \midrule
+      \textbf{3. Cập nhật $X_3$}\newline (cố định $x_1=1, x_2=2$) &
+      $w_3(v) = t_2(2, v) \cdot o_3(v)$\newline \textcolor{slateink}{(bỏ qua $o_1, t_1, o_2$!)} &
+      $v=0: 0 \cdot 0 = \mathbf{0}$\newline
+      $v=1: 1 \cdot 1 = \mathbf{1}$\newline
+      $v=2: 2 \cdot 2 = \mathbf{4}$ &
+      $p = (0, \, 0.2, \, 0.8)$\newline
+      Giả sử quay được $\mathbf{x_3 = 2}$\newline
+      $\to x^{(1)} = (1, 2, 2)$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{0.05cm}
+  {\scriptsize \textbf{Nhận xét:} Chỉ sau 1 vòng quét (3 phép tính cục bộ cực nhẹ), bộ lấy mẫu đã dịch chuyển tự nhiên từ $(0,1,1)$ sang đỉnh $(1,2,2)$!}
+\end{frame}
+
+% SLIDE 24: STEP-BY-STEP TRACE ON IMAGE DENOISING
+\begin{frame}{4.5 Chạy tay Từng bước: Gibbs Sampling trên Lưới Khử nhiễu ảnh}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.88,
+          obs/.style={circle, draw=slateink, fill=slateink!22, thick, minimum size=0.65cm, font=\footnotesize\bfseries},
+          nb/.style={circle, draw=hcmusblue, fill=hcmusblue!18, line width=1.2pt, minimum size=0.65cm, font=\footnotesize\bfseries},
+          hid/.style={circle, draw=codered, fill=codered!10, line width=1.4pt, minimum size=0.65cm, font=\footnotesize\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=white, thick, minimum size=0.18cm, inner sep=0pt}
+        ]
+          \node[obs] (p00) at (0, 2.4) {0};
+          \node[obs] (p01) at (1.2, 2.4) {0};
+          \node[nb]  (p02) at (2.4, 2.4) {0};
+          \node[obs] (p03) at (3.6, 2.4) {0};
+          \node[obs] (p04) at (4.8, 2.4) {0};
+
+          \node[obs] (p10) at (0, 1.2) {0};
+          \node[nb]  (p11) at (1.2, 1.2) {1};
+          \node[hid] (p12) at (2.4, 1.2) {?};
+          \node[nb]  (p13) at (3.6, 1.2) {1};
+          \node[obs] (p14) at (4.8, 1.2) {0};
+
+          \node[obs] (p20) at (0, 0.0) {0};
+          \node[obs] (p21) at (1.2, 0.0) {1};
+          \node[nb]  (p22) at (2.4, 0.0) {1};
+          \node[obs] (p23) at (3.6, 0.0) {1};
+          \node[obs] (p24) at (4.8, 0.0) {0};
+
+          \foreach \r in {0,1,2} {
+            \foreach \c in {0,1,2,3} {
+              \pgfmathtruncatemacro{\nc}{\c+1}
+              \draw[slateink] (p\r\c) -- node[fac]{} (p\r\nc);
+            }
+          }
+          \foreach \r in {0,1} {
+            \pgfmathtruncatemacro{\nr}{\r+1}
+            \foreach \c in {0,1,2,3,4} {
+              \draw[slateink] (p\r\c) -- node[fac]{} (p\nr\c);
+            }
+          }
+        \end{tikzpicture}\\[0.15cm]
+        {\scriptsize \textit{Ô ẩn $X_{(2,3)}$ chỉ phụ thuộc đúng 4 láng giềng màu xanh!}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \begin{formulabox}[hcmusblue]
+        \footnotesize
+        Pixel trung tâm chưa quan sát (không có $o_i$), nhân tử kề $t_{ij}(x_i, x_j) = [x_i = x_j] + 1$ (bằng $2$ nếu giống, $1$ nếu khác).\\
+        4 láng giềng (Trên, Trái, Phải, Dưới) có giá trị: $\mathbf{(0, \, 1, \, 1, \, 1)}$.
+      \end{formulabox}
+      \vspace{0.1cm}
+      \centering\footnotesize
+      \renewcommand{\arraystretch}{1.45}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{ccc}
+        \toprule
+        $v$ & Tích 4 nhân tử (Trên $\cdot$ Trái $\cdot$ Phải $\cdot$ Dưới) & $\mathbb{P}(X_i = v \mid X_{-i})$ \\
+        \midrule
+        $0$ & $2 \cdot 1 \cdot 1 \cdot 1 = \mathbf{2}$ & $2 / (2+8) = \mathbf{0.20}$ \\
+        \rowcolor{codegreen!15}
+        $\mathbf{1}$ & $1 \cdot 2 \cdot 2 \cdot 2 = \mathbf{8}$ & $8 / (2+8) = \mathbf{0.80}$ \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.12cm}
+      \begin{exampleblock}{Trực giác ``Kéo co'' (Tug-of-War)}
+        \footnotesize 3 láng giềng kéo về $1$ và chỉ 1 láng giềng kéo về $0$ $\implies$ lực kéo về $1$ mạnh gấp $4$ lần ($80\%$ vs $20\%$), nhưng vẫn giữ $20\%$ cơ hội khám phá $v=0$!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 27: SEARCH (ICM) VS SAMPLING (GIBBS) — SPLIT INTO 2 CLEAR FIGURES!
+\begin{frame}{4.6 Tìm kiếm cục bộ (ICM) vs. Lấy mẫu ngẫu nhiên (Gibbs)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+        \includegraphics[width=\linewidth]{figures/icm_landscape.png}
+      \end{center}
+      \vspace{-0.1cm}
+      \begin{alertblock}{ICM: Cập nhật tất định ($\arg\max$)}
+        \scriptsize
+        $x_i \leftarrow \arg\max_v \mathrm{Weight}(x_{-i} \cup \{X_i:v\})$\\
+        $\bullet$ Chỉ đi lên đồi $\implies$ \textbf{kẹt vĩnh viễn} ở cực trị cục bộ (tạo nhiễu mảng đen khi khử nhiễu ảnh).
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+        \includegraphics[width=\linewidth]{figures/gibbs_landscape.png}
+      \end{center}
+      \vspace{-0.1cm}
+      \begin{exampleblock}{Gibbs Sampling: Lấy mẫu ngẫu nhiên}
+        \scriptsize
+        $x_i \sim \mathbb{P}(X_i = v \mid X_{-i} = x_{-i})$\\
+        $\bullet$ Cho phép vượt thung lũng, thăm dò mọi đỉnh tỷ lệ thuận với trọng số $\implies$ hội tụ về phân phối biên đúng!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SECTION 5: ĐỘC LẬP CÓ ĐIỀU KIỆN & CẤU TRÚC ĐỒ THỊ
+% =========================================================================

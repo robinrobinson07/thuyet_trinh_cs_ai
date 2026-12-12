@@ -1,0 +1,209 @@
+% Mỗi trang có lời dẫn và nguồn trong lệnh \note.
+\section{Giá trị con người trong thiết kế AI}
+\begingroup
+\definecolor{valueink}{HTML}{173754}
+\definecolor{valuegreen}{HTML}{17664F}
+\definecolor{valuegrey}{HTML}{4C6071}
+\newcommand{\vpic}[2]{\includegraphics[width=#1]{figures/values/#2}}
+\newcommand{\vhead}[1]{{\large\bfseries\color{valueink}#1\par}}
+\newcommand{\vcap}[1]{\par\smallskip{\footnotesize\color{valuegrey}#1\par}}
+\newcommand{\vpoint}[2]{\vhead{#1}\vspace{1mm}#2\par}
+\newcommand{\vquestion}[1]{\par\medskip{\large\bfseries\color{hcmusblue}#1\par}}
+% Giữ nguyên máy phát ở hai trang để người xem đổi góc nhìn.
+\newcommand{\coursaudio}[1]{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[rounded corners=5pt,valueink] (0,0) rectangle (6.65,3.95);
+\node[anchor=west,text=white!85!valueink,font=\small] at (.35,3.50){Bản ghi bài giảng};
+\node[anchor=west,text=white,font=\large\bfseries] at (.35,2.95){Lấy mẫu Gibbs};
+\foreach \x/\h in {0/.11,1/.26,2/.16,3/.38,4/.52,5/.25,6/.13,7/.32,8/.18,9/.41,10/.28,11/.09,12/.20,13/.43,14/.59,15/.34,16/.17,17/.29,18/.12,19/.39,20/.25,21/.12,22/.37,23/.52,24/.28,25/.16,26/.32,27/.11,28/.24,29/.15}
+  {\draw[tealacc!50!white,line width=2.2pt,line cap=round] ({.48+.20*\x},{1.99-\h}) -- ++(0,{2*\h});}
+\draw[white!30!valueink,line width=1.5pt] (.36,.85)--(6.25,.85);
+\draw[white,line width=1.5pt] (.36,.85)--(2.10,.85);
+\fill[white] (2.1,.85) circle (2.4pt);
+\fill[white] (.4,.25)--(.4,.55)--(.65,.4)--cycle;
+\node[anchor=west,text=white,font=\scriptsize] at (.78,.4){03:12 / 12:00};
+#1
+
+\end{tikzpicture}}
+
+\begin{frame}{Giá trị con người trong thiết kế AI}
+\begin{columns}[onlytextwidth,c]
+\column{.40\textwidth}\centering
+\includegraphics[height=5.70cm]{figures/values/design.jpg}
+\column{.55\textwidth}\raggedright
+\vhead{Ai quyết định điều gì đáng ưu tiên?}
+\medskip
+Ở ví dụ khử nhiễu, tăng trọng số cho các điểm ảnh cùng màu làm ảnh mượt hơn. Nét chữ mảnh cũng có thể biến mất.
+\medskip\par
+Khi thiết kế sản phẩm, ta cũng phải chọn điều cần giữ gìn, chẳng hạn \textbf{quyền riêng tư} hay \textbf{cơ hội tiếp cận}.
+\vcap{Encoding Human Values}
+\end{columns}
+\note{Nhắc lại ô giữa có ba láng giềng bằng 1 và một bằng 0. Với trọng số cùng màu bằng 2, xác suất lấy mẫu 1 là 8/10. Nếu chọn 1 cho cả hai trường hợp, xác suất chỉ còn một nửa. Chính người lập mô hình chọn sức nặng của giả định. Chuyển sang một sản phẩm có người dùng thật và hỏi ai chọn cách hệ thống đối xử với họ. Nguồn: bài mẫu tr. 1--2, bài Markov tr. 20 và 26 của nhóm.}
+\end{frame}
+
+\begin{frame}{Chatbot Pi muốn đem lại điều gì cho người dùng?}
+\begin{columns}[onlytextwidth,c]
+\column{.48\textwidth}\centering\vpic{.95\linewidth}{pi.jpg}
+\column{.48\textwidth}\raggedright
+\vhead{Một người bạn trò chuyện}
+\medskip
+Inflection AI giới thiệu Pi như một trợ lý biết lắng nghe và hỗ trợ người đối thoại.
+\medskip\par
+Trong một cuộc trò chuyện khó mở lời, \textbf{đồng cảm} và \textbf{tôn trọng} sẽ thể hiện qua câu đầu tiên như thế nào?
+\end{columns}
+\note{Cho lớp vài giây nghĩ ra lời chào. Một người cần tâm sự có thể thích được hỏi chuyện gì đã xảy ra trước khi nghe lời khuyên. Pi là ví dụ về ý định thiết kế trong bài giảng. Ở trang sau, mời cả lớp tìm dấu vết của ý định đó trên giao diện. Nguồn: Encoding Human Values tr. 3 và đoạn Pi trong transcript.}
+\end{frame}
+
+\begin{frame}{Sự đồng cảm thể hiện ở đâu trên giao diện Pi?}
+\begin{columns}[onlytextwidth,c]
+\column{.62\textwidth}\vpic{\linewidth}{pi-interface.jpg}
+\vcap{Giao diện Pi trong bài giảng gốc}
+\column{.35\textwidth}\raggedright
+\vpoint{Lời mở đầu}{“Bạn cứ từ từ. Mình ở đây để lắng nghe. Có chuyện gì vậy?”}
+\medskip
+\vpoint{Chủ đề gợi ý}{Người dùng có thể chọn một không gian để tâm sự hoặc tập nói điều khó nói.}
+\end{columns}
+\note{Chỉ vào câu tiếng Anh ở bên phải, rồi vào hai ô có hình rừng và ghế băng. Đọc lời dịch và hỏi một người dùng khác có thể cảm nhận lời mời này thế nào. Người thiết kế chọn câu chữ và chủ đề. Người dùng diễn giải chúng tùy hoàn cảnh. Giao diện cho thấy ý định hỗ trợ, còn cảm nhận thực tế cần được hỏi trực tiếp. Nguồn: Encoding Human Values tr. 4--5 và transcript, đoạn Pi.}
+\end{frame}
+
+\begin{frame}{Hai bước để đọc một quyết định thiết kế}
+\begin{columns}[onlytextwidth,T]
+\column{.46\textwidth}\centering
+\vpic{1.65cm}{locate.png}\par\smallskip
+\vhead{1. Nhận diện giá trị}
+Ai đưa ra quyết định? Người dùng nào được hưởng lợi hoặc gặp khó khăn?
+\column{.46\textwidth}\centering
+\vpic{1.65cm}{define.png}\par\smallskip
+\vhead{2. Định nghĩa giá trị}
+Nếu nói sản phẩm “hỗ trợ người dùng”, hành vi cụ thể nào thể hiện điều đó?
+\end{columns}
+\vspace{4mm}
+\centering\textcolor{valuegrey}{\parbox{.87\textwidth}{\centering Giá trị bộc lộ qua cách người thiết kế đặt bài toán, cách người dùng cảm nhận sản phẩm và hoàn cảnh họ sử dụng nó.}}
+\note{Ở bước một, xác định điều đội ngũ coi trọng qua tính năng, lời người dùng và hoàn cảnh sử dụng. Ở bước hai, làm rõ một giá trị sẽ đòi hỏi hệ thống hành xử thế nào trong một tình huống cụ thể. Quay lại Pi: cho người dùng tự chọn chủ đề là một dấu hiệu của sự tôn trọng. Sắp tới ta thử hai bước này với bản ghi buổi học. Nguồn: Encoding Human Values tr. 5--6 và 12.}
+\end{frame}
+
+\begin{frame}{Nhận diện giá trị qua một bản ghi buổi học}
+\begin{columns}[onlytextwidth,c]
+\column{.49\textwidth}\centering\coursaudio{\node[anchor=east,text=white,font=\scriptsize] at (6.25,.4){Chỉ có âm thanh};}
+\vcap{Lớp chia sẻ bản ghi cho bạn vắng mặt. Tình huống giả định.}
+\column{.47\textwidth}\raggedright
+\vpoint{Ai tham gia?}{Giảng viên thu âm, sinh viên dùng bản ghi để ôn tập.}
+\medskip
+\vpoint{Tính năng phục vụ việc gì?}{Nghe lại đoạn giảng còn vướng.}
+\medskip
+\vpoint{Có ràng buộc nào?}{Lớp chỉ có một micro ở bàn giảng.}
+\medskip
+\vpoint{Tập quán nào ảnh hưởng?}{Sinh viên có quen phát biểu khi lớp đang ghi âm?}
+\end{columns}
+\note{Mời lớp đóng vai người ở cuối phòng. Người này là một bên liên quan dù chẳng bao giờ mở bản ghi, vì giọng nói của họ vẫn có thể được lưu lại. Bốn câu hỏi tương ứng với chủ thể, chức năng, ràng buộc kỹ thuật hoặc kinh tế và ảnh hưởng xã hội. Nguồn: Encoding Human Values tr. 7, transcript đoạn locating values. Bản ghi là ví dụ giả định của nhóm.}
+\end{frame}
+
+\begin{frame}{Ai phải làm thêm khi bài giảng chỉ có âm thanh?}
+\begin{columns}[onlytextwidth,c]
+\column{.49\textwidth}\centering
+\coursaudio{\fill[valueink] (.2,1.1) rectangle (6.45,2.7);
+\node[anchor=west,font=\small\bfseries,text=tealacc!45!white] at (.38,2.31){Bản chép lời};
+\node[anchor=west,font=\small,text=white] at (.38,1.82){“Giữ các ô bên cạnh cố định,};
+\node[anchor=west,font=\small,text=white] at (.38,1.43){rồi lấy mẫu lại ô ở giữa.”};
+\node[anchor=east,text=white,font=\scriptsize] at (6.25,.4){Văn bản và âm thanh};}
+\vcap{Khi tắt âm, người học vẫn có thể đọc lời giảng.}
+\column{.47\textwidth}\raggedright
+\vpoint{Người dùng mặc định}{Ai mở bản ghi cũng nghe được lời giảng.}
+\medskip
+\vpoint{Giá trị ngoài dự tính}{Bản ghi vô tình ưu tiên người nghe được. Sinh viên khiếm thính có thể phải nhờ bạn chép lại sau mỗi buổi.}
+\medskip
+\textcolor{valuegreen}{\textbf{Một thay đổi có thể thử}}\par
+Thêm bản chép lời để có thể đọc và tìm lại từng đoạn.
+\end{columns}
+\note{Hỏi bạn nào từng ở trên xe buýt mà quên mang tai nghe. Bật sang trang này để hiện bản chép lời trong cùng máy phát. Một bạn có thể chờ về nhà để nghe, nhưng chờ thêm sẽ không giúp người không tiếp nhận được âm thanh. Thiết kế xuất phát từ ý định chia sẻ lại ưu tiên người có thể nghe. Bài giảng gọi những giá trị bộc lộ ngoài dự tính là collateral values. Khi cùng một nhóm cứ phải bỏ thêm công sức, câu hỏi trở thành ai đang gánh chi phí. Nguồn: tr. 8--10 và đoạn standardization trong transcript.}
+\end{frame}
+
+\begin{frame}{Thiên lệch có thể xuất hiện từ đâu?}
+\renewcommand{\arraystretch}{1.38}
+\begin{tabular}{@{}p{3.05cm}@{\hspace{.45cm}}p{10.3cm}@{}}
+\toprule
+\textbf{Nguồn thiên lệch} & \textbf{Trong lớp có thu âm và chép lời tự động}\\
+\midrule
+\textcolor{valueink}{\textbf{Có sẵn trong xã hội}} & Nếu lớp vốn chỉ mời một nhóm phát biểu, bản chép lời tiếp tục phản ánh chủ yếu tiếng nói của nhóm đó.\\
+\textcolor{valueink}{\textbf{Do kỹ thuật}} & Micro ở bàn giảng thu rõ lời thầy nhưng thường bỏ sót câu hỏi từ cuối lớp.\\
+\textcolor{valueink}{\textbf{Mới phát sinh}} & Khi lớp chuyển sang thảo luận nhóm, nhiều người nói cùng lúc. Bản chép lời dễ mất lượt nói.\\
+\bottomrule
+\end{tabular}
+\note{Hỏi lớp chuyển micro xuống giữa phòng sẽ giải quyết dòng nào. Nó có thể giúp thu được câu hỏi từ xa. Tuy nhiên, nếu chỉ một số người thường được gọi phát biểu thì họ vẫn xuất hiện nhiều hơn trong bản chép lời. Dòng cuối đòi hỏi thử lại trong bối cảnh mới. Đây là ba cơ chế có thể cùng xuất hiện. Nguồn: tr. 9--10, transcript đoạn pre-existing, technical và emergent bias. Các tình huống lớp học là ví dụ của nhóm.}
+\end{frame}
+
+\begin{frame}{Perspective API đo điều gì khi chấm một bình luận?}
+\begin{columns}[onlytextwidth,c]
+\column{.56\textwidth}\centering
+\vpic{.87\linewidth}{perspective-input.png}
+\medskip\par
+{\fontsize{33}{36}\selectfont\bfseries\color{purple!70!red}0,99}\par
+\textbf{Điểm toxicity trong ví dụ gốc}
+\vcap{Perspective API, hình trong bài giảng}
+\column{.40\textwidth}\raggedright
+\vpoint{Tiêu chí trong bài giảng}{Lời lẽ thô lỗ, thiếu tôn trọng hoặc vô lý có thể khiến ai đó rời cuộc thảo luận.}
+\medskip
+\vquestion{Một người vẫn ở lại có nghĩa là họ được tôn trọng?}
+\end{columns}
+\note{Đọc câu ví dụ của bài giảng, rồi chỉ vào điểm toxicity bên dưới. Số 0,99 là đầu ra trong hình, không phải tỷ lệ người rời diễn đàn. Theo phân tích của giảng viên, tiêu chí này phù hợp với lợi ích giữ người dùng của nền tảng. Một định kiến diễn đạt lịch sự vẫn có thể gây hại. Người đánh giá ở những cộng đồng khác nhau cũng có thể bất đồng về lời nào là thô lỗ. Nguồn: tr. 11 và đoạn Perspective API của transcript.}
+\end{frame}
+
+\begin{frame}{Định nghĩa một cuộc thảo luận an toàn}
+Muốn bảo vệ người tham gia, ta cần xác định \textbf{tác hại nào} bộ lọc phải nhận ra.
+\vspace{4mm}
+\begin{columns}[onlytextwidth,T]
+\column{.46\textwidth}
+\vhead{Một lời công kích}
+\medskip{\Large “Bạn dốt quá, ra khỏi nhóm đi.”\par}
+\medskip Người bị nhắm tới có thể ngừng tham gia.
+\column{.46\textwidth}
+\vhead{Một định kiến nói nhẹ nhàng}
+\medskip{\Large “Hay là để các bạn nam lập trình, các bạn nữ làm slide nhé?”\par}
+\medskip Một số bạn có thể mất cơ hội viết mã dù vẫn ở lại nhóm.
+\end{columns}
+\vspace{3mm}\vcap{Hai câu do nhóm đặt để thảo luận.}
+\note{Cho lớp 10 giây chọn câu nào dễ phát hiện theo định nghĩa vừa xem. Sau đó hỏi chính xác ai mất điều gì ở câu thứ hai. Không có kết quả chạy API cho hai câu này. Mục đích là chỉ ra khác biệt giữa điều một thước đo nhắm tới và điều cộng đồng muốn bảo vệ. Đây là bước định nghĩa giá trị trước khi chọn tiêu chí đánh giá. Nguồn ý tưởng: đoạn Perspective API của transcript và tr. 11--12.}
+\end{frame}
+
+\begin{frame}{Tay và Zo hiểu “hòa nhập” theo hai cách}
+\begin{columns}[onlytextwidth,T]
+\column{.48\textwidth}\centering
+\includegraphics[height=2.43cm]{figures/values/tay.jpg}\par\smallskip
+\vhead{Tay mở cửa cho mọi chủ đề}
+\raggedright Một chiến dịch phối hợp khiến Tay đăng lời phân biệt chủng tộc và giới. Microsoft phải dừng chatbot.
+\column{.48\textwidth}\centering
+\includegraphics[height=2.43cm]{figures/values/zo.jpg}\par\smallskip
+\vhead{Zo chặn các chủ đề nhạy cảm}
+\raggedright Zo chặn một số từ và chủ đề. Người muốn kể chuyện bị bắt nạt vì tôn giáo cũng có thể bị từ chối.
+\end{columns}
+\medskip\centering\textcolor{valuegreen}{\textbf{Nếu bạn kể lại một lời xúc phạm để xin giúp đỡ, chatbot nên đáp thế nào?}}
+\note{Đặt cùng một câu hỏi cho hai phía: người dễ bị tổn thương sẽ gặp chuyện gì? Với Tay, họ có thể phải đọc lời xúc phạm. Với Zo, họ có thể không kể được trải nghiệm của mình. Đây là cách bài giảng phân tích hai định nghĩa về hòa nhập. Một ca kiểm thử cụ thể là người dùng thuật lại một lời xúc phạm để xin giúp đỡ. Nguồn: tr. 12--13 và đoạn về hai chatbot của Microsoft trong transcript.}
+\end{frame}
+
+\begin{frame}{Có nên ghi âm phần hỏi đáp của lớp?}
+\begin{columns}[onlytextwidth,c]
+\column{.50\textwidth}\vpic{\linewidth}{conflit.jpg}
+\column{.46\textwidth}\raggedright
+\vpoint{Quyền tiếp cận}{Bạn nghỉ học muốn biết cả câu hỏi lẫn lời giải thích.}
+\medskip
+\vpoint{Quyền riêng tư}{Bạn đặt câu hỏi muốn chia sẻ nội dung trao đổi, nhưng ngại cả lớp lưu giọng nói của mình.}
+\medskip
+\vquestion{Lớp có thể giữ được điều gì cho cả hai bạn?}
+\end{columns}
+\note{Cho lớp 10 đến 15 giây đề xuất cách làm. Nếu có người nói xin phép là đủ, hỏi thêm điều gì xảy ra khi bạn phát biểu từ chối. Bài giảng gọi việc nhiều giá trị chính đáng cùng tồn tại là value pluralism. Cả hai sinh viên đều có lý do chính đáng. Trang kế tiếp thử ba cách xử lý cho chính tình huống đó. Nguồn: hình và khái niệm ở tr. 14--15, tình huống do nhóm đặt.}
+\end{frame}
+
+\begin{frame}{Ba cách xử lý xung đột khi chia sẻ phần hỏi đáp}
+\renewcommand{\arraystretch}{1.37}
+\begin{tabular}{@{}p{2.65cm}@{\hspace{.3cm}}p{5.00cm}@{\hspace{.4cm}}p{5.35cm}@{}}
+\toprule
+\textbf{Cách xử lý} & \textbf{Quyết định của lớp} & \textbf{Hệ quả cho hai bạn}\\
+\midrule
+\textcolor{valueink}{\textbf{Hóa giải}} & Giảng viên đọc lại câu hỏi ẩn danh rồi ghi lời giải. & Bạn vắng học có đủ nội dung. Giọng người hỏi vẫn riêng tư.\\
+\textcolor{valueink}{\textbf{Dung hòa}} & Khi người hỏi đồng ý, chia sẻ bản ghi trong lớp bảy ngày. & Có thời gian nghe lại, nhưng giọng nói vẫn có thể bị nhận ra.\\
+\textcolor{valueink}{\textbf{Đánh đổi}} & Tắt ghi âm suốt phần hỏi đáp và không lưu nội dung. & Giữ riêng tư cho người hỏi. Bạn vắng học mất phần trao đổi.\\
+\bottomrule
+\end{tabular}
+\note{Hóa giải đúng với hai mục tiêu đã nêu: học lại nội dung và không lưu giọng người hỏi. Cách này cần người đọc lại đủ ý và bỏ chi tiết nhận diện. Dung hòa đặt giới hạn về đối tượng và thời gian, vẫn còn rủi ro người khác sao chép. Đánh đổi hy sinh một mục tiêu trong tình huống cụ thể. Kết lại bằng câu hỏi cho nhóm thiết kế: sau quyết định này, ai còn phải chịu thiệt và ta sẽ hỏi họ bằng cách nào? Nguồn: tr. 14--15 và đoạn cuối của transcript.}
+\end{frame}
+\endgroup
