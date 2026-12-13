@@ -1,0 +1,33 @@
+\ProvidesPackage{beamerthemeModernAI}
+\usetheme{Madrid}
+\definecolor{hcmusblue}{RGB}{0, 85, 167}
+\definecolor{tealacc}{RGB}{13, 148, 136}
+\definecolor{codebg}{RGB}{241, 245, 249}
+\definecolor{codegreen}{RGB}{22, 163, 74}
+\definecolor{codered}{RGB}{220, 38, 38}
+\definecolor{warnamber}{RGB}{217, 119, 6}
+\definecolor{slateink}{RGB}{51, 65, 85}
+
+\usecolortheme[named=hcmusblue]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded][shadow=true]
+
+\setbeamercolor{alerted text}{fg=codered}
+\setbeamercolor{block title alerted}{bg=codered, fg=white}
+\setbeamercolor{block body alerted}{bg=codered!8!white, fg=black}
+\setbeamercolor{block title example}{bg=codegreen, fg=white}
+\setbeamercolor{block body example}{bg=codegreen!8!white, fg=black}
+
+\newtcolorbox{formulabox}[1][hcmusblue]{
+    colback=codebg,
+    colframe=#1,
+    boxrule=0pt,
+    leftrule=1.2mm,
+    arc=2pt,
+    outer arc=2pt,
+    top=4pt,
+    bottom=4pt,
+    left=7pt,
+    right=7pt
+}

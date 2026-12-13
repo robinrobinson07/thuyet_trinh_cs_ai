@@ -1,0 +1,79 @@
+\section{Đồ thị nhân tử}
+
+
+\newcommand{\nhomhoc}[1]{\begin{tikzpicture}
+\node[var](a) at(0,1.55){Thái};\node[var](b) at(2.08,0){Phát};
+\node[var](c) at(0,-1.55){Phi};\node[var](d) at(-2.08,0){Hưng};
+\foreach \u/\v/\i in {a/b/1,b/c/2,c/d/3,d/a/4}{\draw[wire](\u)--(\v);\ifnum#1=1\relax\node[fac]at($(\u)!.5!(\v)$){$f_\i$};\fi}
+\end{tikzpicture}}
+
+% Bản luyện nói, trang 1
+\begin{frame}\titlepage\end{frame}
+
+% Bản luyện nói, trang 2
+\begin{frame}{Lộ trình trình bày}
+\centering
+\begin{tikzpicture}[
+stepbox/.style={draw=hcmusblue,fill=codebg,rounded corners=4pt,text width=3.9cm,minimum height=1.42cm,align=center,inner sep=4pt},
+num/.style={circle,fill=hcmusblue,text=white,font=\bfseries\footnotesize,minimum size=5.8mm},
+arr/.style={-{Stealth[length=2.4mm]},thick,hcmusblue}]
+\node[stepbox](a)at(0,0){\textbf{Đồ thị nhân tử}\\Chấm điểm một cấu hình};
+\node[stepbox](b)at(4.7,0){\textbf{Mạng Markov}\\Từ quỹ đạo đến xác suất};
+\node[stepbox](c)at(9.4,0){\textbf{Mô hình Ising}\\Khôi phục một ảnh nhiễu};
+\node[stepbox](d)at(0,-2.4){\textbf{Lấy mẫu Gibbs}\\Cập nhật từng biến};
+\node[stepbox](e)at(4.7,-2.4){\textbf{Độc lập có điều kiện}\\Tách đồ thị thành các phần};
+\node[stepbox](f)at(9.4,-2.4){\textbf{Giá trị con người}\\Ai được lợi từ bản ghi lớp?};
+\foreach \n/\v in {1/a,2/b,3/c,4/d,5/e,6/f}{\node[num]at(\v.north west){\n};}
+\draw[arr](a)--(b);\draw[arr](b)--(c);\draw[arr](c.south)--++(0,-4mm)-|(d.north);\draw[arr](d)--(e);\draw[arr](e)--(f);
+\end{tikzpicture}
+
+\end{frame}
+
+% Bản luyện nói, trang 3–6
+\begin{frame}<1-2>[t]{Từ câu trả lời của bốn bạn đến đồ thị nhân tử}
+\vspace{-1mm}
+\begin{columns}[T,onlytextwidth]
+\column{.46\textwidth}\centering
+\resizebox{.83\linewidth}{!}{\alt<1>{\nhomhoc{0}}{\nhomhoc{1}}}
+\captionline{Mỗi nút tròn là một bạn. Cạnh nối hai người học chung.}
+\column{.51\textwidth}
+\begin{block}{Một trạng thái gồm bốn biến}
+Theo thứ tự Thái, Phát, Phi, Hưng, $x=(0,0,1,0)$ nghĩa là chỉ Phi trả lời sai. Mỗi biến nhận 0 (đúng) hoặc 1 (sai).
+\end{block}
+\alt<1>{\begin{exampleblock}{Thử một ràng buộc}
+Nếu bắt buộc hai bạn học chung trả lời giống nhau, cặp Phát--Phi có điểm 0. Điều đó loại cả cấu hình, dù hai bạn hoàn toàn có thể trả lời khác nhau.
+\end{exampleblock}}
+{\begin{exampleblock}{Mỗi ô vuông là một nhân tử $f_i\ge0$}
+\begin{tabular}{@{}lrr@{}}Một cặp kề & Cứng & Mềm\\\midrule
+Giống nhau & 1 & 10\\Khác nhau & 0 & 1\end{tabular}
+\end{exampleblock}}
+\end{columns}
+\alt<1>{\focus{Làm sao ưu tiên hai câu trả lời giống nhau mà vẫn giữ trường hợp khác nhau?}}
+{\focus{Phạm vi của $f_2$ là Phát và Phi. Với $x=(0,0,1,0)$, tích bốn nhân tử mềm là $10\cdot1\cdot1\cdot10=100$.}}
+\end{frame}
+
+% Bản luyện nói, trang 7
+\begin{frame}{Một tam giác có thể biểu diễn hai cách phân tích}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \a/\k in {0/0,4.3/1,8.6/2}{
+\begin{scope}[xshift=\a cm]
+\node[var](a)at(0,1.75){$X_1$};\node[var](b)at(-1.2,0){$X_2$};\node[var](c)at(1.2,0){$X_3$};
+\ifnum\k=1 \node[fac](f)at(0,.55){$f$};\foreach \v in {a,b,c}{\draw[wire](\v)--(f);}
+\else \foreach \u/\v in {a/b,b/c,c/a}{\draw[wire](\u)--(\v);\ifnum\k=2 \node[fac,minimum size=4mm]at($(\u)!.5!(\v)$){};\fi}\fi
+\end{scope}}
+\node at(0,-.85){Đồ thị vô hướng};\node at(4.3,-.85){Một nhân tử ba biến};\node at(8.6,-.85){Ba nhân tử hai biến};
+\end{tikzpicture}
+\captionline{Cùng quan hệ kề giữa các biến. Các ô vuông cho biết mô hình dùng bảng nhân tử nào.}
+\end{frame}
+
+% Bản luyện nói, trang 8
+\begin{frame}{Trọng số của một phép gán màu}
+\pair{\begin{block}{Hai biến, hai màu}
+$f_1$ ưu tiên đỏ cho $X_1$ với điểm 2, xanh được 1.\par\medskip
+$f_2=[x_1\ne x_2]$ yêu cầu hai màu khác nhau.
+\bigmath{\weight(x)=f_1(x_1)f_2(x_1,x_2)}
+\end{block}
+}
+{\centering\begin{tabular}{@{}llrr@{}}\toprule $x_1$ & $x_2$ & Tích & $\weight$\\\midrule Đỏ & Đỏ & $2\times0$ & 0\\Đỏ & Xanh & $2\times1$ & \textcolor{teal}{\bfseries 2}\\Xanh & Đỏ & $1\times1$ & 1\\Xanh & Xanh & $1\times0$ & 0\\\bottomrule\end{tabular}}
+\end{frame}

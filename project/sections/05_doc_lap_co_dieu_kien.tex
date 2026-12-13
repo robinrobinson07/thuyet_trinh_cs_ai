@@ -1,0 +1,391 @@
+\section{Độc lập có điều kiện \& Khai thác Cấu trúc Đồ thị}
+
+% SLIDE 27: MOTIVATION - GRAPH STRUCTURE & DISCONNECTED GRAPH
+\begin{frame}{5.1 Động lực: Tận dụng Cấu trúc Đồ thị để Suy diễn Chính xác}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+        \textbf{\footnotesize Đồ thị rời rạc hoàn toàn ($n$ người bỏ phiếu độc lập)}\\[0.25cm]
+        \begin{tikzpicture}[
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.82cm, font=\footnotesize\bfseries},
+          fac/.style={rectangle, draw=codegreen, fill=codegreen!18, thick, minimum size=0.35cm, font=\scriptsize\bfseries}
+        ]
+          \foreach \i/\x in {1/0, 2/1.45, 3/2.9, 4/4.35} {
+            \node[var] (x\i) at (\x, 0.9) {$X_\i$};
+            \node[fac] (f\i) at (\x, -0.15) {$f_\i$};
+            \draw[thick, slateink] (x\i) -- (f\i);
+          }
+        \end{tikzpicture}\\[0.25cm]
+        {\scriptsize $\mathrm{Weight}(x) = f_1(x_1) \cdot f_2(x_2) \cdot f_3(x_3) \cdot f_4(x_4)$}
+      \end{center}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{alertblock}{Nếu dùng Backtracking / Liệt kê mù quáng}
+        \footnotesize Duyệt toàn bộ tổ hợp $(x_1, \dots, x_n)$ tốn thời gian \textbf{hàm mũ $O(d^n)$} (ví dụ 2 biến miền $m$ giá trị tốn $m^2$).
+      \end{alertblock}
+      \vspace{0.12cm}
+      \begin{exampleblock}{Khai thác tính rời rạc (Chia để trị)}
+        \footnotesize
+        Vì các nhân tử tách rời nhau hoàn toàn:
+        \[
+          \max_{x_1, \dots, x_n} \prod_{i=1}^n f_i(x_i) = \prod_{i=1}^n \left( \max_{x_i} f_i(x_i) \right)
+        \]
+        Giải tối ưu / tính $Z$ độc lập từng biến chỉ tốn \textbf{tuyến tính $O(n \cdot d)$} (với 2 biến chỉ tốn $2m$ thay vì $m^2$)!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 29: GRAPH INDEPENDENCE WITH REAL AUSTRALIA MAP
+\begin{frame}{5.2 Tính Độc lập trên Đồ thị nhân tử ($A \indep B$)}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+        \includegraphics[height=5.05cm]{assets/australia_map_annotated.png}
+      \end{center}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{formulabox}[hcmusblue]
+        \textbf{Định nghĩa: Độc lập ($A \indep B$)}
+        \footnotesize
+        \begin{itemize}
+          \item Cho $A$ và $B$ là một phân hoạch của tập biến $X$.
+          \item Ta nói $A$ và $B$ \textbf{độc lập} (ký hiệu $A \indep B$) nếu \textbf{không có đường nối / nhân tử chung nào} giữa $A$ và $B$.
+        \end{itemize}
+      \end{formulabox}
+      \vspace{0.12cm}
+      \begin{exampleblock}{Ví dụ: Tô màu Bản đồ Nước Úc}
+        \footnotesize
+        Đảo Tasmania ($\{\text{T}\}$) bị ngăn cách bởi eo biển Bass, không giáp ranh bất kỳ bang nào trên lục địa:
+        \[
+          \{\text{WA, NT, SA, Q, NSW, V}\} \indep \{\text{T}\}
+        \]
+        $\implies \mathbb{P}(X) = \mathbb{P}(\text{Lục địa}) \cdot \mathbb{P}(\text{T})$: giải song song hai bài toán con hoàn toàn tách biệt!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 29: NON-INDEPENDENCE (STAR / TREE GRAPH)
+\begin{frame}{5.3 Khi Đồ thị Liên thông nhưng ``Gần như Độc lập''}
+  \begin{center}
+    \begin{tikzpicture}[scale=0.95,
+      root/.style={circle, draw=warnamber, fill=warnamber!18, line width=1.4pt, minimum size=0.88cm, font=\small\bfseries},
+      leaf/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.78cm, font=\footnotesize\bfseries},
+      fac/.style={rectangle, draw=slateink, fill=codebg, thick, minimum size=0.22cm, inner sep=0pt}
+    ]
+      \node[root] (x1) at (0, 1.7) {$X_1$};
+      \foreach \i/\x in {2/-3.75, 3/-2.25, 4/-0.75, 5/0.75, 6/2.25, 7/3.75} {
+        \node[leaf] (x\i) at (\x, 0) {$X_\i$};
+        \draw[thick, slateink] (x1) -- node[fac]{} (x\i);
+      }
+    \end{tikzpicture}
+  \end{center}
+  \vspace{0.15cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Xét độc lập tuyệt đối: Thất bại!}
+        \footnotesize Đồ thị chưa cho phép kết luận các lá độc lập. ($X_2$ vẫn liên thông với $X_7$ qua nút trung gian $X_1$ -- ví dụ $n-1$ thành viên chỉ trao đổi qua 1 trưởng nhóm $X_1$).
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Ý tưởng đột phá: Chặt nút cổ chai!}
+        \footnotesize Nếu ta \textbf{biết trước (hoặc cố định)} giá trị của trưởng nhóm $X_1 = v$, đường truyền tin bị ngắt $\implies$ các đỉnh $X_2, \dots, X_7$ lập tức \textbf{rời nhau}!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 30: CONDITIONING - 2-VARIABLE WORKED EXAMPLE
+\begin{frame}{5.4 Phép Điều kiện hóa (Conditioning): Từ Nhân tử 2 ngôi về 1 ngôi}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[
+          var/.style={circle, draw=hcmusblue, fill=white, thick, minimum size=0.82cm, font=\footnotesize\bfseries},
+          clamped/.style={circle, draw=hcmusblue, fill=hcmusblue!35, thick, minimum size=0.82cm, font=\footnotesize\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=codebg, thick, minimum size=0.36cm, font=\scriptsize\bfseries}
+        ]
+          % Top: original
+          \node[var] (x1) at (-1.6, 1.4) {$X_1$};
+          \node[fac] (f) at (0, 1.4) {$f$};
+          \node[clamped] (x2) at (1.6, 1.4) {$X_2$};
+          \node[above=2pt of f, font=\scriptsize] {$f(x_1, x_2)$};
+          \node[below=2pt of x2, font=\scriptsize\bfseries, text=hcmusblue] {Gán $X_2 = \text{B}$};
+          \draw[thick] (x1) -- (f) -- (x2);
+
+          % Arrow
+          \draw[-{Stealth[length=2.8mm]}, line width=1.6pt, codered] (0, 0.75) -- (0, -0.05) node[midway, right=4pt, font=\scriptsize\bfseries, text=codered] {Điều kiện hóa $X_2 = \text{B}$};
+
+          % Bottom: conditioned
+          \node[var] (x1b) at (-1.6, -0.75) {$X_1$};
+          \node[fac, fill=codegreen!18, draw=codegreen] (g) at (0, -0.75) {$g$};
+          \node[right=4pt of g, font=\footnotesize] {$g(x_1) = f(x_1, \textcolor{hcmusblue}{\mathbf{B}})$};
+          \draw[thick] (x1b) -- (g);
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \textbf{\footnotesize Biến đổi bảng nhân tử (Partial Evaluation)}\\[0.15cm]
+      \footnotesize
+      \begin{tabular}{ccc}
+        \toprule
+        $x_1$ & $x_2$ & $f(x_1, x_2)$ \\
+        \midrule
+        \textcolor{codered}{R} & \textcolor{codered}{R} & 1 \\
+        \rowcolor{hcmusblue!14} \textcolor{codered}{\textbf{R}} & \textcolor{hcmusblue}{\textbf{B}} & \textbf{7} \\
+        \textcolor{hcmusblue}{B} & \textcolor{codered}{R} & 3 \\
+        \rowcolor{hcmusblue!14} \textcolor{hcmusblue}{\textbf{B}} & \textcolor{hcmusblue}{\textbf{B}} & \textbf{2} \\
+        \bottomrule
+      \end{tabular}
+      \quad $\Longrightarrow$ \quad
+      \begin{tabular}{cc}
+        \toprule
+        $x_1$ & $g(x_1)$ \\
+        \midrule
+        \rowcolor{codegreen!15} \textcolor{codered}{\textbf{R}} & \textbf{7} \\
+        \rowcolor{codegreen!15} \textcolor{hcmusblue}{\textbf{B}} & \textbf{2} \\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.25cm}
+      \begin{formulabox}[codegreen]
+        \scriptsize
+        \textbf{Thao tác:} Giữ lại đúng các hàng khớp với $X_2 = \text{B}$, xóa đỉnh $X_2$ và hạ bậc nhân tử từ 2 ngôi xuống 1 ngôi!
+      \end{formulabox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 31: GENERAL CONDITIONING & AUSTRALIA MAP COLORING
+\begin{frame}{5.5 Quy tắc Điều kiện hóa Tổng quát \& Ví dụ Bản đồ Úc}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \begin{formulabox}[hcmusblue]
+        \footnotesize
+        \textbf{Quy tắc Điều kiện hóa trên $X_i = v$:}
+        \begin{enumerate}
+          \item Xét mọi nhân tử $f_1, \dots, f_k$ phụ thuộc vào $X_i$.
+          \item \textbf{Xóa} biến $X_i$ và các nhân tử $f_1, \dots, f_k$ khỏi đồ thị.
+          \item \textbf{Thêm} các nhân tử rút gọn:
+            \[ g_j(x) = f_j(x \cup \{X_i : v\}), \quad j = 1, \dots, k \]
+        \end{enumerate}
+      \end{formulabox}
+      \vspace{0.12cm}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.72,
+          var/.style={circle, draw=slateink, fill=white, thick, minimum size=0.55cm},
+          cond/.style={circle, draw=slateink, fill=slateink!35, thick, minimum size=0.58cm, font=\scriptsize\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=codebg, thick, minimum size=0.22cm, font=\tiny}
+        ]
+          \node[cond] (xi) at (0, 1.8) {$X_i$};
+          \node[fac] (f1) at (-1.0, 0.9) {$f_1$};
+          \node[fac] (f2) at (0.0, 0.9) {$f_2$};
+          \node[fac] (f3) at (1.0, 0.9) {$f_3$};
+          \node[var] (a) at (-1.0, 0) {}; \node[var] (b) at (0, 0) {}; \node[var] (c) at (1.0, 0) {};
+          \draw (xi)--(f1)--(a); \draw (f1)--(b); \draw (xi)--(f2)--(b); \draw (xi)--(f3)--(c);
+
+          \draw[-{Stealth[length=2.2mm]}, very thick, codered] (1.6, 0.9) -- (2.4, 0.9);
+
+          \node[fac, fill=codegreen!20] (g1) at (3.1, 0.9) {$g_1$};
+          \node[fac, fill=codegreen!20] (g2) at (4.1, 0.9) {$g_2$};
+          \node[fac, fill=codegreen!20] (g3) at (5.1, 0.9) {$g_3$};
+          \node[var] (a2) at (3.1, 0) {}; \node[var] (b2) at (4.1, 0) {}; \node[var] (c2) at (5.1, 0) {};
+          \draw (g1)--(a2); \draw (g1)--(b2); \draw (g2)--(b2); \draw (g3)--(c2);
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{center}
+        \textbf{\footnotesize Điều kiện hóa $Q = \textcolor{codered}{\text{R}}$ và $\text{SA} = \textcolor{codegreen}{\text{G}}$}\\[0.1cm]
+        \begin{tikzpicture}[scale=0.68,
+          var/.style={circle, draw=slateink, fill=white, thick, minimum size=0.58cm, font=\tiny\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=white, thick, minimum size=0.14cm, inner sep=0pt}
+        ]
+          \node[var] (WA) at (-1.5, 1.2) {WA};
+          \node[var] (NT) at (-0.4, 2.0) {NT};
+          \node[var, fill=codegreen!45] (SA) at (-0.4, 0.3) {SA};
+          \node[var, fill=codered!45] (Q) at (0.8, 1.7) {Q};
+          \node[var] (NSW) at (1.7, 0.3) {NSW};
+          \node[var] (V) at (0.6, -0.8) {V};
+          \node[var] (T) at (0.6, -1.8) {T};
+          \draw (WA)--node[fac]{}(NT)--node[fac]{}(SA)--node[fac]{}(WA);
+          \draw (NT)--node[fac]{}(Q)--node[fac]{}(NSW)--node[fac]{}(V)--node[fac]{}(SA);
+          \draw (SA)--node[fac]{}(Q); \draw (SA)--node[fac]{}(NSW);
+
+          \draw[-{Stealth[length=2.3mm]}, very thick, hcmusblue] (2.3, 0.4) -- (3.1, 0.4);
+
+          \node[var, draw=hcmusblue] (WA2) at (3.7, 1.2) {WA};
+          \node[var, draw=hcmusblue] (NT2) at (4.8, 2.0) {NT};
+          \node[var, draw=warnamber] (NSW2) at (6.5, 0.3) {NSW};
+          \node[var, draw=warnamber] (V2) at (5.4, -0.8) {V};
+          \node[var, draw=codegreen] (T2) at (5.4, -1.8) {T};
+          \draw (WA2)--node[fac]{}(NT2); \draw (NSW2)--node[fac]{}(V2);
+          \draw (WA2)--+(0.4,-0.4) node[fac]{};
+          \draw (NT2)--+(0.5,-0.1) node[fac]{}; \draw (NT2)--+(0,-0.5) node[fac]{};
+          \draw (NSW2)--+(-0.5,0.4) node[fac]{}; \draw (NSW2)--+(-0.6,0) node[fac]{};
+          \draw (V2)--+(-0.4,0.4) node[fac]{};
+        \end{tikzpicture}
+      \end{center}
+      \vspace{0.05cm}
+      \begin{exampleblock}{6 nhân tử một ngôi mới sinh ra}
+        \scriptsize
+        Từ $Q=\text{R}$: $[\text{NT} \neq \text{R}], \; [\text{NSW} \neq \text{R}]$.\\
+        Từ $\text{SA}=\text{G}$: $[\text{WA} \neq \text{G}], \; [\text{NT} \neq \text{G}], \; [\text{NSW} \neq \text{G}], \; [\text{V} \neq \text{G}]$.\\
+        $\implies$ Tách thành 3 cụm rời nhau: $\{\text{WA, NT}\}$, $\{\text{NSW, V}\}$, $\{\text{T}\}$!
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 32: CONDITIONAL INDEPENDENCE
+\begin{frame}{5.6 Độc lập có Điều kiện (Conditional Independence: $A \indep B \mid C$)}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \begin{formulabox}[hcmusblue]
+        \textbf{Định nghĩa: Độc lập có điều kiện ($A \indep B \mid C$)}
+        \footnotesize
+        \begin{itemize}
+          \item Cho $A, B, C$ là một phân hoạch của tập biến $X$.
+          \item $A$ và $B$ \textbf{độc lập có điều kiện} khi biết $C$ nếu phép điều kiện hóa trên $C$ tạo ra đồ thị trong đó $A$ và $B$ độc lập!
+        \end{itemize}
+      \end{formulabox}
+      \vspace{0.12cm}
+      \begin{exampleblock}{Tách đồ thị là điều kiện đủ (Graph Separation)}
+        \footnotesize
+        \[
+          A \indep B \mid C \Longleftarrow \textbf{Mọi đường đi từ } A \textbf{ sang } B \textbf{ đều phải đi qua } C.
+        \]
+        (Trên đồ thị nhân tử vô hướng, ta có thể chứng minh $A \indep B \mid C$ bằng \textbf{phép tách đồ thị}: xóa tập $C$ làm đứt mọi đường đi nối giữa $A$ và $B$!).
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[
+          setA/.style={draw=hcmusblue, fill=hcmusblue!12, thick, ellipse, minimum width=1.6cm, minimum height=2.2cm, font=\small\bfseries},
+          setC/.style={draw=codered, fill=codered!15, line width=1.3pt, rounded corners=6pt, minimum width=1.1cm, minimum height=2.4cm, font=\small\bfseries},
+          setB/.style={draw=codegreen, fill=codegreen!12, thick, ellipse, minimum width=1.6cm, minimum height=2.2cm, font=\small\bfseries}
+        ]
+          \node[setA] (A) at (-2.0, 0) {$A$};
+          \node[setC] (C) at (0, 0) {$C$};
+          \node[setB] (B) at (2.0, 0) {$B$};
+          \draw[thick, slateink, dashed] (-1.5, 0.5) -- (0, 0.6) -- (1.5, 0.4);
+          \draw[thick, slateink, dashed] (-1.5, -0.4) -- (0, -0.5) -- (1.5, -0.3);
+          \node[font=\scriptsize\bfseries, text=codered] at (0, -1.55) {$C$ chặn mọi đường nối $A \leftrightarrow B$};
+        \end{tikzpicture}\\[0.25cm]
+        \begin{formulabox}[codegreen]
+          \scriptsize
+          \centering
+          \textbf{Trên Bản đồ Úc:}\\[2pt]
+          $\{\text{WA, NT}\} \indep \{\text{V, NSW, T}\} \;\big|\; \{\text{SA, Q}\}$
+        \end{formulabox}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 33: MARKOV BLANKET
+\begin{frame}{5.7 Chăn Markov (Markov Blanket): Tập láng giềng che chắn}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \begin{formulabox}[codegreen]
+        \textbf{Định nghĩa: Markov Blanket}\\
+        Cho tập con biến $A \subseteq X$. Định nghĩa $\mathrm{MarkovBlanket}(A)$ là tập tất cả các \textbf{đỉnh láng giềng} của $A$ (có chung nhân tử với ít nhất 1 biến thuộc $A$) nhưng không nằm trong $A$.
+      \end{formulabox}
+      \vspace{0.12cm}
+      \begin{block}{Mệnh đề Cô lập Cục bộ}
+        \footnotesize
+        Đặt $C = \mathrm{MarkovBlanket}(A)$ và $B = X \setminus (A \cup C)$. Khi đó:
+        \[
+          A \indep B \mid \mathrm{MarkovBlanket}(A)
+        \]
+        $\bullet$ \textbf{Liên hệ Gibbs Sampling:} Khi cập nhật biến $X_i$, $\mathbb{P}(X_i \mid X_{-i}) = \mathbb{P}(X_i \mid \mathrm{MB}(X_i))$! Markov Blanket càng nhỏ, đồ thị càng dễ tính toán.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.72]
+          \fill[hcmusblue!18, draw=slateink, thick] (0,0) ellipse (2.6cm and 1.35cm);
+          \fill[codegreen!75!black, draw=slateink, thick] (-0.45,0) circle (0.98cm);
+          \fill[codered!22, draw=slateink, thick] (-0.45,0) circle (0.58cm);
+          \node[font=\normalsize\bfseries] at (-0.45, 0) {$A$};
+          \node[font=\footnotesize\bfseries, text=white] at (-0.45, 0.78) {$C$};
+          \node[font=\normalsize\bfseries, text=hcmusblue] at (1.55, 0.25) {$B$};
+          \node[font=\scriptsize\bfseries, text=codegreen!60!black] at (1.35, -0.55) {$C = \mathrm{MB}(A)$};
+          \draw[-{Stealth[length=1.8mm]}, thick, codegreen!60!black] (0.65, -0.45) -- (0.35, -0.25);
+        \end{tikzpicture}\\[0.15cm]
+        % Two examples side by side from CS221 slide 57!
+        \begin{tikzpicture}[scale=0.56,
+          var/.style={circle, draw=slateink, fill=white, thick, minimum size=0.52cm, font=\tiny\bfseries},
+          fac/.style={rectangle, draw=slateink, fill=white, minimum size=0.1cm, inner sep=0pt}
+        ]
+          % Example 1: A = {V}
+          \node[var] (WA) at (-1.5, 1.2) {WA};
+          \node[var] (NT) at (-0.4, 2.0) {NT};
+          \node[var, fill=codegreen!45] (SA) at (-0.4, 0.3) {SA};
+          \node[var] (Q) at (0.8, 1.7) {Q};
+          \node[var, fill=codegreen!45] (NSW) at (1.7, 0.3) {NSW};
+          \node[var, line width=1.5pt, draw=codered, fill=codered!15] (V) at (0.6, -0.8) {V};
+          \node[var] (T) at (0.6, -1.8) {T};
+          \draw (WA)--(NT)--(SA)--(WA); \draw (NT)--(Q)--(NSW)--(V)--(SA); \draw (SA)--(Q); \draw (SA)--(NSW);
+          \node[font=\tiny\bfseries] at (0.2, -2.55) {$A=\{\text{V}\} \Rightarrow \mathrm{MB}=\{\text{SA, NSW}\}$};
+
+          % Example 2: A = {WA, NT}
+          \begin{scope}[xshift=5.6cm]
+            \node[var, line width=1.5pt, draw=codered, fill=codered!15] (WA2) at (-1.5, 1.2) {WA};
+            \node[var, line width=1.5pt, draw=codered, fill=codered!15] (NT2) at (-0.4, 2.0) {NT};
+            \node[var, fill=codegreen!45] (SA2) at (-0.4, 0.3) {SA};
+            \node[var, fill=codegreen!45] (Q2) at (0.8, 1.7) {Q};
+            \node[var] (NSW2) at (1.7, 0.3) {NSW};
+            \node[var] (V2) at (0.6, -0.8) {V};
+            \node[var] (T2) at (0.6, -1.8) {T};
+            \draw (WA2)--(NT2)--(SA2)--(WA2); \draw (NT2)--(Q2)--(NSW2)--(V2)--(SA2); \draw (SA2)--(Q2); \draw (SA2)--(NSW2);
+            \node[font=\tiny\bfseries] at (0.2, -2.55) {$A=\{\text{WA, NT}\} \Rightarrow \mathrm{MB}=\{\text{SA, Q}\}$};
+          \end{scope}
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 34: USING CONDITIONAL INDEPENDENCE FOR EXPONENTIAL SPEEDUP
+\begin{frame}{5.8 Ứng dụng Độc lập có điều kiện: Giảm từ Hàm mũ về Tuyến tính}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Chiến lược Điều kiện hóa Nút cổ chai (Cutset)}
+        \footnotesize
+        Dù chưa biết giá trị của $X_1$, ta chủ động \textbf{thử mọi giá trị} $v \in \{\text{R}, \text{G}, \text{B}\}$ của nút trung tâm $X_1$:
+        \begin{enumerate}
+          \item Cố định $X_1 = v \implies X_2, \dots, X_7$ rời nhau hoàn toàn!
+          \item Tìm cực đại (hoặc tổng biên) độc lập trên từng lá trong $O(n \cdot d)$.
+          \item Lấy $\max$ (hoặc $\sum$) qua $d$ trường hợp của $X_1$:
+        \end{enumerate}
+      \end{block}
+      \vspace{0.08cm}
+      \centering\scriptsize
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{ccc}
+        \toprule
+        Giả thiết $X_1 = v$ & Trọng số tốt nhất phần còn lại & Kết luận \\
+        \midrule
+        $X_1 = \textcolor{codered}{\mathbf{R}}$ & $3$ & \\
+        \rowcolor{codegreen!15}
+        $X_1 = \textcolor{codegreen}{\mathbf{G}}$ & $\mathbf{6}$ & \textbf{Max Weight $= 6$} \\
+        $X_1 = \textcolor{hcmusblue}{\mathbf{B}}$ & $1$ & \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \includegraphics[width=\textwidth]{assets/complexity_exponential_vs_linear.png}
+      \vspace{-0.15cm}
+      \begin{formulabox}[hcmusblue]
+        \scriptsize
+        Với hình sao và factor cặp, độ phức tạp là $\mathbf{O(n d^2)}$. Trường hợp tổng quát phụ thuộc cấu trúc các thành phần còn lại.
+      \end{formulabox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% SECTION 6: TỔNG KẾT & THẢO LUẬN
+% =========================================================================

@@ -1,0 +1,46 @@
+\begin{frame}{Độc lập có điều kiện và quy hoạch động trên cây}
+\scalebox{0.86}{\begin{minipage}{1.14\textwidth}
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\begin{block}{Cố định nút giữa $C=c$}
+$C$ có 3 màu. Sáu lá $X_1,\ldots,X_6$ chỉ nối với $C$ và mỗi lá có 3 màu.
+\end{block}
+\begin{center}
+\begin{tikzpicture}[
+leaf/.style={circle,draw=tealacc,fill=tealacc!12,thick,minimum size=8mm,font=\footnotesize},
+root/.style={circle,draw=warnamber,fill=warnamber!28,very thick,minimum size=10mm,font=\small\bfseries}]
+\node[root](c)at(0,0){$C=c$};
+\foreach \ang/\i in {150/1,90/2,30/3,-30/4,-90/5,-150/6}{
+\node[leaf](x\i)at(\ang:1.47cm){$X_\i$};
+\draw[thick,slateink](c)--(x\i);}
+\end{tikzpicture}\par
+{\scriptsize Biết $C$, sáu lá độc lập có điều kiện.}
+\end{center}
+\column{.48\textwidth}
+\begin{block}{Cộng riêng từng nhánh}
+Nếu $f_i(c,x_i)$ là nhân tử cạnh và $u_i(x_i)$ là nhân tử lá, với $u_C(c)$ tại tâm,
+\[
+Z=\sum_{c=1}^{3}u_C(c)\prod_{i=1}^{6}
+\underbrace{\sum_{x_i=1}^{3}u_i(x_i)f_i(c,x_i)}_{\mathrm{DP}_i(c)}.
+\]
+\end{block}
+\modstep{2}{
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xbar,width=.97\linewidth,height=2.25cm,
+symbolic y coords={Tách 6 nhánh,Vét cạn},ytick=data,
+xmin=0,xmax=2500,bar width=9pt,bar shift=0pt,
+xlabel={Số lần xét giá trị},xlabel style={font=\scriptsize},
+yticklabel style={font=\scriptsize},xticklabel style={font=\scriptsize},
+nodes near coords,nodes near coords style={font=\scriptsize},enlarge y limits=.42]
+\addplot[fill=codered!75,draw=none] coordinates {(2187,Vét cạn)};
+\addplot[fill=tealacc,draw=none] coordinates {(54,Tách 6 nhánh)};
+\end{axis}
+\end{tikzpicture}
+\end{center}}
+\end{columns}
+\modstep{2}{\begin{formulabox}[tealacc]\small
+Vét cạn $3^7=2\,187$ cấu hình. Với mỗi màu của $C$, xét $6\times3$ giá trị lá: $3\times6\times3=54$ lượt, ít hơn khoảng $40{,}5$ lần. Các phép nhân và cộng để ghép kết quả cần thêm chi phí.
+\end{formulabox}}
+\end{minipage}}
+\end{frame}

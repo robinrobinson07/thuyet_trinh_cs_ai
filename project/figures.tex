@@ -1,0 +1,40 @@
+\colorlet{blue}{hcmusblue}
+\colorlet{orange}{warnamber!90!black}
+\colorlet{teal}{tealacc!85!black}
+\colorlet{ink}{slateink}
+\colorlet{muted}{slateink}
+\colorlet{hair}{slateink!26}
+\colorlet{pale}{hcmusblue!9}
+\colorlet{paper}{codebg}
+\newcommand{\head}[1]{\par{\large\bfseries\color{hcmusblue}#1\par}\smallskip}
+\newcommand{\focus}[1]{\par\smallskip\begin{formulabox}[tealacc]\normalsize\bfseries #1\end{formulabox}}
+\newcommand{\captionline}[1]{\par\medskip{\small\color{muted}#1\par}}
+\newcommand{\pair}[2]{\begin{columns}[onlytextwidth,c]\column{.48\textwidth}#1\column{.48\textwidth}#2\end{columns}}
+\newcommand{\exhibit}[2]{\begin{columns}[onlytextwidth,c]\column{.58\textwidth}\centering #1\column{.38\textwidth}\raggedright #2\end{columns}}
+\newcommand{\picturefit}[3]{\includegraphics[width=#1,height=#2,keepaspectratio]{#3}}
+\newcommand{\bigmath}[1]{\par\medskip{\Large\color{blue}$\displaystyle #1$\par}}
+\tikzset{var/.style={circle,draw=blue,fill=pale,minimum size=9mm,inner sep=2pt,thick},fac/.style={rectangle,draw=teal,fill=teal!10,minimum size=7mm,inner sep=1pt,thick},movefac/.style={fac,draw=orange,fill=orange!10},wire/.style={draw=muted,line width=1pt},leader/.style={-{Stealth[length=2.4mm]},draw=orange,thick},labeltext/.style={font=\small,text=muted},active/.style={draw=orange,fill=orange!15,line width=1.6pt},fixed/.style={draw=teal,fill=teal,text=white},ghost/.style={draw=hair,fill=paper,text=muted}}
+
+\newcommand{\weight}{\mathrm{w}}
+\renewcommand{\arraystretch}{1.45}
+% Các trục và vị trí nút giữ nguyên giữa những bước liên tiếp.
+\newcommand{\timeline}[1]{\begin{tikzpicture}[x=2.48cm,y=1.15cm]
+\path[use as bounding box] (-.65,-.62) rectangle (2.35,2.55);
+\foreach \y in {0,1,2}{\draw[hair] (-.13,\y)--(2.16,\y);\node[labeltext,left] at (-.16,\y){\y};}
+\foreach \x/\i in {0/1,1/2,2/3}{\draw[hair,densely dotted](\x,0)--(\x,2.22);\node[labeltext,below] at (\x,-.12){$t=\i$};}
+\node[labeltext,anchor=west] at (-.28,2.43){Vị trí};
+#1
+\end{tikzpicture}}
+\newcommand{\sensors}{\foreach \x/\y in {0/0,1/2,2/2}{\draw[teal,line width=1.7pt] ([shift={(-3pt,-3pt)}]\x,\y)--([shift={(3pt,3pt)}]\x,\y) ([shift={(-3pt,3pt)}]\x,\y)--([shift={(3pt,-3pt)}]\x,\y);}}
+\newcommand{\route}[4]{\draw[#4,line width=1.65pt] (0,#1)--(1,#2)--(2,#3);\foreach \x/\y in {0/#1,1/#2,2/#3}{\filldraw[fill=white,draw=#4,line width=1.5pt](\x,\y)circle(3.2pt);}}
+\newcommand{\trackgraph}[1]{\begin{tikzpicture}[x=1.60cm,y=1.2cm]
+\foreach \i/\s in {1/0,2/2,3/2}{\node[var](x\i) at ({2*(\i-1)},1){$X_{\i}$};\node[fac](o\i) at ({2*(\i-1)},-.05){$o_{\i}$};\draw[wire](x\i)--(o\i);\node[labeltext,below=2pt of o\i]{đo \s};}
+\foreach \i/\j in {1/2,2/3}{\node[movefac](t\i) at ({2*\i-1},1){$t_{\i}$};\draw[wire](x\i)--(t\i)--(x\j);}
+#1
+\end{tikzpicture}}
+\newcommand{\twospins}[2]{\begin{tikzpicture}\node[var](a){$\boldsymbol{#1}$};\node[var,right=1.0cm of a](b){$\boldsymbol{#2}$};\draw[wire](a)--(b);\end{tikzpicture}}
+\newcommand{\pixelcross}[1]{\begin{tikzpicture}[x=1.03cm,y=1.03cm]
+\foreach \x in {-1,0,1}{\foreach \y in {-1,0,1}{\filldraw[fill=paper,draw=white,line width=2pt] (\x-.5,\y-.5)rectangle ++(1,1);}}
+\foreach \x/\y/\v in {0/1/0,-1/0/1,1/0/1,0/-1/1}{\ifnum\v=1\relax\fill[ink](\x-.48,\y-.48) rectangle ++(.96,.96);\node[text=white] at (\x,\y){\v};\else\draw[hair](\x-.45,\y-.45) rectangle ++(.9,.9);\node at (\x,\y){\v};\fi}
+\filldraw[fill=orange!12,draw=orange,line width=1.5pt](-.46,-.46)rectangle(.46,.46);\node[text=orange,font=\Large\bfseries] at (0,0){#1};
+\end{tikzpicture}}

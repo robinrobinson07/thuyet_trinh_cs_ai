@@ -1,0 +1,154 @@
+\section{Giá trị con người trong thiết kế AI}
+
+
+\newcommand{\audiofigure}[1]{\begin{tikzpicture}
+\fill[rounded corners=4pt,ink](0,0)rectangle(6.8,3.6);
+\node[anchor=west,white,font=\bfseries] at(.3,3.1){Bản ghi buổi học};
+\foreach \k/\h in {0/.2,1/.35,2/.13,3/.28,4/.48,5/.3,6/.17,7/.24,8/.32,9/.48,10/.21,11/.37,12/.13,13/.45,14/.29,15/.16,16/.28,17/.48,18/.22,19/.14,20/.3,21/.4,22/.28,23/.15,24/.32,25/.39,26/.22,27/.13,28/.37,29/.28}{\draw[teal!44!white,line width=2pt]({.45+.2*\k},{2.04-\h})--++(0,{2*\h});}
+\draw[white!50,line width=1pt](.4,.9)--(6.38,.9);\fill[white](2.1,.9)circle(2.4pt);
+\fill[white](.4,.26)--(.4,.59)--(.64,.425)--cycle;\node[anchor=west,white,font=\small] at(.8,.42){03:12 / 12:00};
+#1\end{tikzpicture}}
+
+
+% Bản luyện nói, trang 36
+\begin{frame}{Ai chọn điều hệ thống ưu tiên?}
+\exhibit{\picturefit{.9\linewidth}{5.5cm}{design.jpg}}
+{\begin{block}{Từ khử nhiễu đến thiết kế AI}
+Tăng trọng số cùng màu có thể xóa vòng trắng trong ảnh.
+\end{block}
+\focus{Khi chia sẻ bài giảng, ta muốn giữ điều gì cho người học?}}
+\end{frame}
+
+% Bản luyện nói, trang 37–39
+\begin{frame}<1-2>[t]{Đọc một quyết định thiết kế qua giao diện Pi}
+\smallskip
+\begin{columns}[T,onlytextwidth]
+\column{.55\textwidth}\centering
+\begin{tikzpicture}
+\node[inner sep=0](p){\includegraphics[width=.99\linewidth]{pi-interface.jpg}};
+\only<2->{\draw[leader]($(p.south west)!.75!(p.south east)+(0,.4)$)--($(p.south west)!.73!(p.south east)+(0,2.4)$);}
+\end{tikzpicture}
+\captionline{Pi của Inflection AI mời người dùng chọn chủ đề hoặc bắt đầu tâm sự.}
+\column{.42\textwidth}
+\begin{block}{1. Nhận diện giá trị}
+Pi được giới thiệu như một người bạn biết lắng nghe. Lời chào và lựa chọn chủ đề gợi ý đội thiết kế coi trọng sự đồng cảm.
+\end{block}
+\alt<1>{\textbf{Nhìn vào giao diện}\par Chi tiết nào cho phép người dùng quyết định khi nào và bắt đầu từ đâu?}
+{\begin{exampleblock}{2. Định nghĩa bằng hành vi}
+“Bạn cứ từ từ. Mình ở đây để lắng nghe.” Pi mời người dùng kể chuyện trước khi đưa lời khuyên.
+\end{exampleblock}}
+\end{columns}
+\uncover<2->{\focus{Lời chào cho thấy ý định thiết kế. Muốn biết người dùng có thực sự cảm thấy được tôn trọng, ta còn phải hỏi họ.}}
+\end{frame}
+
+% Bản luyện nói, trang 40–42
+\begin{frame}<1-2>[t]{Ai có thể ôn bài từ cùng một bản ghi?}
+\smallskip
+\begin{columns}[T,onlytextwidth]
+\column{.50\textwidth}\centering
+\audiofigure{\only<2->{\fill[ink](.2,1.43)rectangle(6.5,2.72);
+\node[white,anchor=west,align=left]at(.3,2.07){“Giữ các ô bên cạnh cố định,\\rồi lấy mẫu lại ô ở giữa.”};}}
+\captionline{Tình huống giả định: một micro đặt ở bàn giảng, bản ghi dành cho người vắng học.}
+\column{.47\textwidth}
+\begin{block}{Giả định về người dùng}
+Chỉ chia sẻ âm thanh mặc định rằng ai cũng nghe được. Sinh viên khiếm thính phải nhờ người chép lại.
+\end{block}
+\alt<1>{\textbf{Giá trị ngoài dự tính}\par
+Mục tiêu là mở rộng cơ hội ôn tập. Trong thực tế, cùng một nhóm lại phải bỏ thêm công sức sau mỗi buổi.}
+{\begin{exampleblock}{Thêm bản chép lời}
+Người học có thể đọc khi tắt âm. Nhưng câu hỏi micro không thu được vẫn có thể thiếu trong bản chép.
+\end{exampleblock}}
+\end{columns}
+\alt<1>{\focus{Ai được hưởng lợi từ bản ghi, và ai đang phải làm thêm để tiếp cận cùng nội dung?}}
+{\focus{Ba nguồn thiên lệch: lớp vốn ít mời một nhóm nói (xã hội), micro xa người hỏi (kỹ thuật), nhiều giọng chồng nhau khi đổi sang học nhóm (mới phát sinh).}}
+\end{frame}
+
+% Bản luyện nói, trang 43
+\begin{frame}{Điểm 0,99 của Perspective API nói lên điều gì?}
+\exhibit{\picturefit{.92\linewidth}{3.8cm}{perspective-input.png}}
+{\begin{block}{Điểm toxicity trong ví dụ bài giảng}
+{\fontsize{31}{35}\selectfont\color{orange}\bfseries 0,99\par}
+\medskip Tiêu chí nhắm tới lời lẽ thô lỗ, thiếu tôn trọng hoặc vô lý có thể khiến người khác rời thảo luận.
+\end{block}
+}
+\end{frame}
+
+% Bản luyện nói, trang 44
+\begin{frame}{Một định kiến có thể được nói rất lịch sự}
+\pair{\begin{block}{Lời công kích}
+{\Large “Bạn dốt quá, ra khỏi nhóm đi.”\par}
+\captionline{Người nghe có thể ngừng tham gia.}
+\end{block}
+}
+{\begin{exampleblock}{Lời phân công}
+{\Large “Để các bạn nam lập trình, các bạn nữ làm slide nhé?”\par}
+\captionline{Một số bạn mất cơ hội viết mã.}
+\end{exampleblock}
+}
+\focus{Trở lại tiêu chí của Perspective: người nghe có thể vẫn ở trong nhóm dù vừa mất cơ hội viết mã. Một điểm toxicity liệu có đo được cả hai tác hại?}
+\captionline{Hai câu giả định để thảo luận.}
+\end{frame}
+
+% Bản luyện nói, trang 45
+\begin{frame}{Tay và Zo hiểu “hòa nhập” theo hai cách}
+\pair{\centering\picturefit{.9\linewidth}{3cm}{tay.jpg}\par\head{Tay mở cho mọi chủ đề}
+Người dùng khiến Tay phát tán lời xúc phạm.}
+{\centering\picturefit{.9\linewidth}{3cm}{zo.jpg}\par\head{Zo chặn chủ đề nhạy cảm}
+Người kể lại việc bị kỳ thị cũng có thể bị chặn.}
+\focus{Nếu một người kể lại lời xúc phạm để xin giúp đỡ, chatbot nên đáp thế nào?}
+\end{frame}
+
+% Bản luyện nói, trang 46–47
+\begin{frame}<1-2>[t]{Có nên ghi âm phần hỏi đáp của lớp?}
+\smallskip
+\pair{\begin{block}{Bạn vắng học muốn tiếp cận nội dung}
+“Mình muốn nghe cả câu hỏi để hiểu lời giải.”
+\end{block}}{\begin{exampleblock}{Bạn đặt câu hỏi muốn giữ riêng giọng nói}
+“Mình muốn chia sẻ nội dung, nhưng ngại mọi người lưu giọng mình.”
+\end{exampleblock}}
+\begin{overlayarea}{\textwidth}{3.3cm}
+\only<1>{\begin{columns}[c,onlytextwidth]\column{.47\textwidth}\centering\resizebox{4.9cm}{!}{\audiofigure{}}
+\column{.48\textwidth}\head{Hai mục tiêu có thực sự xung đột?}
+Bạn thứ nhất cần nghe đúng giọng người hỏi, hay chỉ cần biết câu hỏi và lời giải?
+\end{columns}}
+\only<2>{\begin{tabular}{@{}lp{5.65cm}p{4.85cm}@{}}\toprule & \textbf{Quyết định} & \textbf{Hệ quả}\\\midrule
+Hóa giải & Đọc lại câu hỏi ẩn danh, ghi lời giải. & Đủ nội dung, giữ riêng giọng.\\
+Dung hòa & Xin phép, chia sẻ trong lớp 7 ngày. & Ôn lại được, vẫn nhận ra giọng.\\
+Đánh đổi & Dừng ghi và không lưu phần hỏi đáp. & Giữ riêng tư, mất nội dung.\\\bottomrule\end{tabular}}
+\end{overlayarea}
+\alt<1>{\focus{Hãy đề xuất một cách để bạn vắng học có đủ nội dung mà giọng người hỏi vẫn riêng tư.}}
+{\focus{Hóa giải chỉ đạt cả hai mục tiêu nếu lời đọc lại đủ ý và đã bỏ các chi tiết nhận diện.}}
+\end{frame}
+
+% Bản luyện nói, trang 48
+\begin{frame}{Hai điều có thể hỏi lại sau buổi học}
+\pair{\begin{block}{Về mô hình}
+\bigmath{8/26\qquad16/26}
+Một số dành cho cả quỹ đạo tốt nhất. Một số dành cho vị trí giữa được nhiều quỹ đạo ủng hộ.
+\end{block}
+}
+{\begin{exampleblock}{Về thiết kế}
+\audiofigure{}
+\end{exampleblock}
+}
+\focus{Ai chọn tiêu chí? Ai chịu ảnh hưởng khi tiêu chí ấy bỏ sót điều quan trọng?}
+\end{frame}
+
+% Bản luyện nói, trang 49
+\begin{frame}
+\centering
+{\Huge\bfseries\color{hcmusblue}Cảm ơn Thầy và các bạn!}\par\medskip
+\begin{tikzpicture}
+\node[draw=hcmusblue,fill=codebg,rounded corners=6pt,inner sep=9pt,text width=11cm,align=center] {
+{\LARGE\bfseries\color{hcmusblue} Q \& A}\\[2mm]
+Nguyễn Quốc Thái \qquad Vương Thành Phát \qquad 25TNT1};
+\end{tikzpicture}\par\medskip
+\pair{\begin{block}{Mạng Markov}
+Vì sao quỹ đạo tốt nhất đi qua vị trí 2, còn vị trí giữa có biên lớn nhất lại là 1?
+\end{block}
+}
+{\begin{exampleblock}{Giá trị con người}
+Lớp có thể chia sẻ nội dung hỏi đáp mà vẫn giữ riêng giọng người hỏi bằng cách nào?
+\end{exampleblock}
+}
+\end{frame}

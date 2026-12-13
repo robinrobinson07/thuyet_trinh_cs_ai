@@ -1,0 +1,284 @@
+\section{Các Ứng dụng Kinh điển của Mạng Markov}
+
+% SLIDE 16: ISING MODEL FORMULATION + FERROMAGNETISM IMAGE
+\begin{frame}{3.1 Ứng dụng 1: Mô hình Ising \& Hiện tượng Sắt từ (1920s)}
+  \begin{columns}[c]
+    \begin{column}{0.43\textwidth}
+      \begin{center}
+        \includegraphics[height=2.35cm]{assets/horseshoe_magnet.jpg}\\[-0.02cm]
+        {\tiny \textit{Hiện tượng sắt từ: các mạt sắt tự sắp xếp theo từ trường}}\\[0.12cm]
+        \begin{tikzpicture}[scale=0.68,
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.56cm, font=\tiny\bfseries},
+          fac/.style={rectangle, draw=warnamber, fill=warnamber!20, thick, minimum size=0.18cm, inner sep=0pt}
+        ]
+          \node[var] (n00) at (0,0) {$+1$};
+          \node[var] (n01) at (1.25,0) {$+1$};
+          \node[var, fill=codered!12, draw=codered] (n02) at (2.5,0) {$-1$};
+          \node[var, fill=codered!12, draw=codered] (n03) at (3.75,0) {$-1$};
+          \node[var] (n10) at (0,-1.1) {$+1$};
+          \node[var] (n11) at (1.25,-1.1) {$+1$};
+          \node[var] (n12) at (2.5,-1.1) {$+1$};
+          \node[var, fill=codered!12, draw=codered] (n13) at (3.75,-1.1) {$-1$};
+          \node[var] (n20) at (0,-2.2) {$+1$};
+          \node[var, fill=codered!12, draw=codered] (n21) at (1.25,-2.2) {$-1$};
+          \node[var] (n22) at (2.5,-2.2) {$+1$};
+          \node[var] (n23) at (3.75,-2.2) {$+1$};
+
+          \foreach \r in {0,1,2} {
+            \foreach \c in {0,1,2} {
+              \pgfmathtruncatemacro{\nc}{\c+1}
+              \draw[thick, slateink] (n\r\c) -- node[fac]{} (n\r\nc);
+            }
+          }
+          \foreach \r in {0,1} {
+            \pgfmathtruncatemacro{\nr}{\r+1}
+            \foreach \c in {0,1,2,3} {
+              \draw[thick, slateink] (n\r\c) -- node[fac]{} (n\nr\c);
+            }
+          }
+        \end{tikzpicture}\\[-0.02cm]
+        {\tiny \textit{Mô hình lưới spin nguyên tử ($X_i \in \{-1, +1\}$)}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \begin{block}{Mô hình hóa Hiện tượng Sắt từ (Ferromagnetism)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Biến:} $X_i \in \{-1, +1\}$ biểu diễn chiều spin tại nút mạng $i$.
+          \item \textbf{Nhân tử tương tác cặp kề $(i, j)$:}
+          \[
+            f_{ij}(x_i, x_j) = \exp(\beta \, x_i x_j), \qquad \beta \ge 0
+          \]
+        \end{itemize}
+      \end{block}
+      \vspace{0.12cm}
+      \centering\scriptsize
+      \renewcommand{\arraystretch}{1.28}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{cccc}
+        \toprule
+        Trạng thái cặp kề & Tích $x_i x_j$ & Nhân tử $f_{ij}$ & Ý nghĩa vật lý \\
+        \midrule
+        \rowcolor{codegreen!14} Cùng chiều ($+1,+1$ / $-1,-1$) & $+1$ & $e^{+\beta} \ge 1$ & Năng lượng thấp (Ưu tiên) \\
+        \rowcolor{codered!10} Ngược chiều ($+1,-1$ / $-1,+1$) & $-1$ & $e^{-\beta} \le 1$ & Năng lượng cao (Bị phạt) \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 17: ISING 2D SIMULATIONS (LARGE!)
+\begin{frame}{3.2 Mô phỏng Lưới 2D Ising theo Cường độ Liên kết $\beta$}
+  \begin{center}
+    \includegraphics[width=0.98\textwidth]{assets/ising_phase_transition.png}
+  \end{center}
+  \vspace{0.05cm}
+  \begin{formulabox}[hcmusblue]
+    \footnotesize
+    \begin{itemize}
+      \item $\mathbf{\beta = 0}$: $f_{ij} = 1 \implies$ mọi spin hoàn toàn độc lập, nhiễu trắng $50/50$.
+      \item $\mathbf{\beta}$ tăng dần ($\mathbf{0.25 \to 0.44}$): lực liên kết kéo các spin kề nhau cùng dấu, tạo cụm miền từ lớn dần.
+      \item $\mathbf{\beta \to \infty}$: phạt cực nặng cặp trái dấu $\implies$ tiến tới ràng buộc cứng $x_i = x_j$ (đồng nhất toàn miền).
+    \end{itemize}
+  \end{formulabox}
+\end{frame}
+
+% SLIDE 18: ISING PHASE TRANSITION CURVES (LARGE!)
+\begin{frame}{3.3 Đồ thị Hàm nhân tử \& Hiện tượng Chuyển pha Ising}
+  \begin{center}
+    \includegraphics[width=0.96\textwidth, height=4.45cm, keepaspectratio]{assets/ising_magnetization_curve.png}
+  \end{center}
+  \vspace{-0.05cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Tỷ số phạt $e^{+\beta} / e^{-\beta} = e^{2\beta}$}
+        \scriptsize Khi $\beta$ tăng, trọng số cặp cùng spin tăng theo hàm mũ so với cặp ngược spin $\implies$ tạo lực hút đồng thuận.
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Ngưỡng chuyển pha tới hạn $\beta_c \approx 0.44$}
+        \scriptsize Dưới $\beta_c$, hệ ở trạng thái mất trật tự ($|M|=0$); vượt $\beta_c$, hệ chuyển pha đột ngột sang trật tự tầm xa!
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 19: IMAGE DENOISING FORMULATION
+\begin{frame}{3.4 Ứng dụng 2: Khử nhiễu \& Phục hồi ảnh (Image Denoising)}
+  \begin{columns}[c]
+    \begin{column}{0.43\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.82,
+          obs/.style={circle, draw=slateink, fill=slateink!25, thick, minimum size=0.55cm, font=\scriptsize\bfseries},
+          hid/.style={circle, draw=codered, fill=white, line width=1.3pt, minimum size=0.55cm, font=\scriptsize\bfseries},
+          tfac/.style={rectangle, draw=hcmusblue, fill=hcmusblue!15, thick, minimum size=0.18cm, inner sep=0pt},
+          ofac/.style={rectangle, draw=codegreen, fill=codegreen!25, thick, minimum size=0.2cm, inner sep=0pt}
+        ]
+          \foreach \r in {0,1,2} {
+            \foreach \c in {0,1,2,3,4} {
+              \ifnum\r=1 \ifnum\c=2
+                \node[hid] (p\r\c) at (\c*1.08, -\r*1.08) {?};
+              \else
+                \node[obs] (p\r\c) at (\c*1.08, -\r*1.08) {};
+              \fi \else
+                \node[obs] (p\r\c) at (\c*1.08, -\r*1.08) {};
+              \fi
+            }
+          }
+          \foreach \r in {0,1,2} {
+            \foreach \c in {0,1,2,3} {
+              \pgfmathtruncatemacro{\nc}{\c+1}
+              \draw[slateink] (p\r\c) -- node[tfac]{} (p\r\nc);
+            }
+          }
+          \foreach \r in {0,1} {
+            \pgfmathtruncatemacro{\nr}{\r+1}
+            \foreach \c in {0,1,2,3,4} {
+              \draw[slateink] (p\r\c) -- node[tfac]{} (p\nr\c);
+            }
+          }
+          % Show sample unary observation factors
+          \draw[codegreen!80!black, thick] (p04) -- +(0.38, -0.38) node[ofac]{} node[right=2pt, font=\tiny\bfseries, text=codegreen!75!black]{0};
+          \draw[codegreen!80!black, thick] (p11) -- +(-0.35, -0.38) node[ofac]{} node[left=2pt, font=\tiny\bfseries, text=codegreen!75!black]{1};
+          \draw[codegreen!80!black, thick] (p22) -- +(0, -0.45) node[ofac]{} node[below=2pt, font=\tiny\bfseries, text=codegreen!75!black]{1};
+        \end{tikzpicture}\\[0.1cm]
+        {\scriptsize \textit{Xám: Pixel quan sát được; Trắng (?): Pixel bị mất/ẩn}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \begin{block}{Mô hình hóa trên lưới 2D $i \in \{(1,1), (1,2), \dots\}$}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Biến:} $X_i \in \{0, 1\}$ là màu thật của pixel tại tọa độ $i$.
+          \item \textbf{Nhân tử quan sát $o_i(x_i)$} (chỉ trên tập pixel quan sát được):
+          \[
+            o_i(x_i) = [x_i = \text{giá trị quan sát tại } i]
+          \]
+          \item \textbf{Nhân tử liên kết láng giềng $t_{ij}(x_i, x_j)$} (mọi cặp kề nhau):
+          \[
+            t_{ij}(x_i, x_j) = [x_i = x_j] + 1 = \begin{cases} 2 & \text{nếu } x_i = x_j \\ 1 & \text{nếu } x_i \neq x_j \end{cases}
+          \]
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.04cm}
+  \begin{center}
+    \includegraphics[height=2.35cm]{assets/image_denoising_demo.png}
+  \end{center}
+\end{frame}
+
+% SLIDE 20: IMAGE DENOISING PARAMETER INSIGHTS WITH RIGOROUS THEORY
+\begin{frame}{3.5 Cơ sở Lý thuyết các Trường hợp Khử nhiễu ảnh}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth, height=2.95cm, keepaspectratio]{assets/denoising_parameter_study.png}
+  \end{center}
+  \vspace{-0.05cm}
+  \begin{columns}[T]
+    \begin{column}{0.235\textwidth}
+      \begin{formulabox}[slateink]
+        \tiny
+        \textbf{1. Mẫu đơn $X^{(t)}$}\\
+        Chỉ là 1 lần lấy mẫu từ $\mathbb{P}(X)$. Tại ô mất $o_i$, biến vẫn dao động theo $\mathbb{P}(X_i \mid X_{-i})$ $\implies$ \textbf{phương sai cao} (còn hạt nhiễu).
+      \end{formulabox}
+    \end{column}
+    \begin{column}{0.245\textwidth}
+      \begin{formulabox}[codegreen]
+        \tiny
+        \textbf{2. Trung bình biên (MMSE)}\\
+        $\hat{\mathbb{P}}(X_i=1) = \frac{1}{T}\sum_t X_i^{(t)} \to \mathbb{E}[X_i \mid \text{obs}]$. Theo xác suất, kỳ vọng có điều kiện \textbf{tối thiểu sai số bình phương (MSE)} $\implies$ ảnh mượt nhất.
+      \end{formulabox}
+    \end{column}
+    \begin{column}{0.245\textwidth}
+      \begin{formulabox}[warnamber]
+        \tiny
+        \textbf{3. $c$ nhỏ ($c = 1.25$)}\\
+        Trọng số $w_i(v) = o_i(v)\,c^{n_i(v)}$. Khi $c \to 1 \implies c^{n_i} \approx 1$, áp lực 4 láng giềng quá yếu không sửa nổi nhiễu $o_i$ (\textit{Under-regularization}).
+      \end{formulabox}
+    \end{column}
+    \begin{column}{0.245\textwidth}
+      \begin{formulabox}[codered]
+        \tiny
+        \textbf{4. $c$ quá lớn ($c = 8.0$)}\\
+        $c^{n_i(v)}$ áp đảo hoàn toàn $o_i$, tiến tới \textbf{ràng buộc cứng $x_i = x_j$} (như $\beta \to \infty$ ở Ising) $\implies$ nền nuốt chi tiết nhỏ (\textit{Oversmoothing}).
+      \end{formulabox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% SLIDE 21: GENERAL MARKOV NETWORK DESIGN TEMPLATE WITH GRAPH EXAMPLES
+\begin{frame}{3.6 Khuôn mẫu Thiết kế Chung (Design Template) cho Mạng Markov}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{\centering 1. Bằng chứng ngoại sinh (Observations)}
+        \scriptsize
+        $\bullet$ Gắn \textbf{nhân tử 1 ngôi $o_i(X_i)$} vào từng biến để neo giá trị theo dữ liệu đo đạc thực tế.
+      \end{block}
+      \vspace{0.1cm}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.82,
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.68cm, font=\scriptsize\bfseries},
+          ofac/.style={rectangle, draw=codegreen, fill=codegreen!20, thick, minimum size=0.35cm, font=\tiny\bfseries}
+        ]
+          \node[var] (x1) at (-1.8, 0.9) {$X_1$};
+          \node[var] (x2) at (0.0, 0.9) {$X_2$};
+          \node[var] (x3) at (1.8, 0.9) {$X_3$};
+          \node[ofac] (o1) at (-1.8, -0.25) {$o_1$};
+          \node[ofac] (o2) at (0.0, -0.25) {$o_2$};
+          \node[ofac] (o3) at (1.8, -0.25) {$o_3$};
+          \draw[thick, slateink] (x1) -- (o1);
+          \draw[thick, slateink] (x2) -- (o2);
+          \draw[thick, slateink] (x3) -- (o3);
+          \node[font=\tiny\bfseries, text=codegreen!80!black] at (-1.8, -0.75) {Đo: 0};
+          \node[font=\tiny\bfseries, text=codegreen!80!black] at (0.0, -0.75) {Đo: 2};
+          \node[font=\tiny\bfseries, text=codegreen!80!black] at (1.8, -0.75) {Đo: 2};
+        \end{tikzpicture}\\[0.08cm]
+        {\tiny \textit{Ví dụ: Chỉ có $o_i$ (cảm biến/pixel) $\to$ các biến độc lập nhau}}
+      \end{center}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{\centering 2. Nhất quán nội tại (Transitions / Coherence)}
+        \scriptsize
+        $\bullet$ Gắn \textbf{nhân tử 2 ngôi $t_{ij}(X_i, X_j)$} nối cặp biến kề để áp đặt tính mượt / đồng thuận.
+      \end{exampleblock}
+      \vspace{0.1cm}
+      \begin{center}
+        \begin{tikzpicture}[scale=0.78,
+          var/.style={circle, draw=hcmusblue, fill=hcmusblue!8, thick, minimum size=0.58cm, font=\tiny\bfseries},
+          tfac/.style={rectangle, draw=warnamber, fill=warnamber!22, thick, minimum size=0.28cm, font=\tiny\bfseries}
+        ]
+          % 1D chain example
+          \node[font=\tiny\bfseries, slateink, anchor=east] at (-2.3, 1.15) {1D:};
+          \node[var] (a1) at (-1.7, 1.15) {$X_1$};
+          \node[tfac] (t1) at (-0.85, 1.15) {$t_1$};
+          \node[var] (a2) at (0.0, 1.15) {$X_2$};
+          \node[tfac] (t2) at (0.85, 1.15) {$t_2$};
+          \node[var] (a3) at (1.7, 1.15) {$X_3$};
+          \draw[thick, slateink] (a1)--(t1)--(a2)--(t2)--(a3);
+
+          % 2D grid example
+          \node[font=\tiny\bfseries, slateink, anchor=east] at (-2.3, -0.25) {2D:};
+          \node[var] (b00) at (-1.3, 0.15) {$X_1$};
+          \node[var] (b01) at (0.3, 0.15) {$X_2$};
+          \node[var] (b10) at (-1.3, -0.75) {$X_3$};
+          \node[var] (b11) at (0.3, -0.75) {$X_4$};
+          \draw[thick, slateink] (b00) -- node[tfac, minimum size=0.2cm]{} (b01);
+          \draw[thick, slateink] (b10) -- node[tfac, minimum size=0.2cm]{} (b11);
+          \draw[thick, slateink] (b00) -- node[tfac, minimum size=0.2cm]{} (b10);
+          \draw[thick, slateink] (b01) -- node[tfac, minimum size=0.2cm]{} (b11);
+          \node[font=\tiny, text=warnamber!85!black, anchor=west] at (0.85, -0.3) {Ép $x_i \approx x_j$};
+        \end{tikzpicture}\\[0.08cm]
+        {\tiny \textit{Ví dụ: Chuỗi 1D (Tracking/NLP) \& Lưới 2D (Ảnh)}}
+      \end{center}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  \begin{formulabox}[hcmusblue]
+    \scriptsize\centering
+    \textbf{Kết hợp (1) + (2):} $\mathrm{Weight}(x) = \prod_i o_i(x_i) \cdot \prod_{(i,j)} t_{ij}(x_i, x_j)$ $\implies$ Cân bằng giữa \textbf{bằng chứng đo đạc} và \textbf{cấu trúc mượt}!
+  \end{formulabox}
+\end{frame}
+
+% =========================================================================
+% SECTION 4: LẤY MẪU GIBBS (GIBBS SAMPLING)
+% =========================================================================

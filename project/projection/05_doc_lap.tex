@@ -1,0 +1,97 @@
+\section{Độc lập có điều kiện}
+
+
+\newcommand{\aus}[1]{\begin{tikzpicture}[x=1.05cm,y=.85cm]
+\foreach \name/\x/\y in {WA/0/1,NT/1.8/2.5,SA/2.05/.5,Q/3.9/2.15,NSW/4.8/.45,V/3.7/-1,T/4.35/-2.35}{\node[var](\name)at(\x,\y){\name};}
+\foreach \i/\j in {WA/NT,WA/SA,NT/SA,NT/Q,SA/Q,Q/NSW,SA/NSW,SA/V,NSW/V}{\draw[wire](\i)--(\j);}
+\ifnum#1=1 \foreach \v in {SA,Q}{\node[var,fixed] at(\v){\v};}\fi
+\ifnum#1=2 \foreach \v in {SA,NSW}{\node[var,fixed] at(\v){\v};}\node[var,active]at(V){V};\fi
+\end{tikzpicture}}
+\newcommand{\stargraph}[1]{\begin{tikzpicture}\node[var,#1](c)at(0,0){$C$};\foreach \a/\v in {20/1,100/2,180/3,260/4}{\node[var](x\v)at(\a:1.7){$X_\v$};\draw[wire](c)--(x\v);}\end{tikzpicture}}
+
+
+% Bản luyện nói, trang 28
+\begin{frame}{Khi đồ thị tách thành hai phần}
+\exhibit{\begin{tikzpicture}\foreach \x/\v in {0/A,1.5/B,4/C,5.5/D}{\node[var](\v)at(\x,0){$\v$};}\draw[wire](A)--(B) (C)--(D);\end{tikzpicture}}
+{\begin{block}{Hai thành phần liên thông}
+$\weight(a,b,c,d)=f(a,b)\,g(c,d)$
+\end{block}
+\focus{$P(a,b,c,d)=P(a,b)P(c,d)$}
+Có thể tính riêng từng thành phần.}
+\end{frame}
+
+% Bản luyện nói, trang 29
+\begin{frame}{Vì sao có thể tô riêng đảo Tasmania?}
+\exhibit{\picturefit{.92\linewidth}{5.7cm}{australia_map_annotated.png}}
+{\begin{block}{Mỗi cạnh là một đường biên chung}
+Hai bang kề nhau phải khác màu.
+\end{block}
+\focus{Đảo Tasmania (T) là một thành phần riêng.}\smallskip Với mỗi cách tô đất liền hợp lệ, đảo vẫn có thể nhận bất kỳ màu nào trong ba màu. Do đó số cách tô cả bản đồ bằng 3 lần số cách tô đất liền.}
+\end{frame}
+
+% Bản luyện nói, trang 30
+\begin{frame}{Các lá còn nối với nhau qua tâm}
+\exhibit{\stargraph{}}
+{\begin{block}{Chưa biết giá trị của $C$}
+Đường từ $X_1$ đến $X_3$ đi qua tâm.
+\end{block}
+\focus{Nếu biết $C=c$, ta còn cần biết màu của lá khác không?}\smallskip Ví dụ, nếu tâm màu đỏ và mỗi lá phải khác tâm, mọi lá đều có thể chọn xanh hoặc vàng độc lập. Với 4 lá, có $2^4=16$ cách cho màu tâm này.}
+\end{frame}
+
+% Bản luyện nói, trang 31
+\begin{frame}{Cố định một biến trong bảng nhân tử}
+\pair{\centering\head{$f(x_1,x_2)$}
+\begin{tabular}{lrr}\toprule & $x_2=R$ & \textcolor{teal}{$x_2=B$}\\\midrule $x_1=R$ & 1 & \textcolor{teal}{7}\\ $x_1=B$ & 3 & \textcolor{teal}{2}\\\bottomrule\end{tabular}}
+{\begin{exampleblock}{Biết $X_2=B$}
+Giữ cột màu xanh. Nhân tử chỉ còn một đối số.
+\bigmath{g(x_1)=f(x_1,B)}
+$g(R)=7,\quad g(B)=2$.
+\end{exampleblock}
+}
+\end{frame}
+
+% Bản luyện nói, trang 32–33
+\begin{frame}<1-2>[t]{Cố định hai bang để tách đồ thị tô màu}
+\smallskip
+\begin{columns}[T,onlytextwidth]
+\column{.44\textwidth}\centering\aus{1}
+\column{.53\textwidth}
+\begin{block}{Thông tin đã biết}
+Queensland (Q) màu đỏ, South Australia (SA) màu xanh lá. Mỗi cặp bang giáp ranh phải khác màu.
+\end{block}
+\alt<1>{\textbf{Thử với Western Australia (WA)}\par
+Cạnh WA--SA trở thành ràng buộc một biến: WA không được xanh lá. Cạnh WA--NT vẫn cần cả hai màu.\par\medskip
+Hãy lần theo các cạnh còn lại từ WA đến Victoria.}
+{\textbf{Đồ thị còn lại sau khi thay hai màu}\par
+\begin{tikzpicture}[x=.82cm,y=.7cm]
+\foreach \x/\y/\v in {0/1/WA,1.7/1/NT,3.4/0/NSW,5.35/0/V,6.6/1/T}{\node[var](\v)at(\x,\y){\v};}
+\draw[wire](WA)--(NT) (NSW)--(V);
+\foreach \a/\ang in {WA/260,NT/70,NT/260,NSW/90,NSW/210,V/70}{\draw[wire](\a)--++(\ang:.86)node[fac,minimum size=3mm]{};}
+\end{tikzpicture}\par
+Mỗi ô vuông là một ràng buộc với màu đã biết.}
+\end{columns}
+\alt<1>{\focus{Nếu mọi đường từ $A$ tới $B$ đều qua $C$, biết $C$ cho ta $A\indep B\mid C$.}}
+{\focus{Ba cụm là (WA, NT), (NSW, V) và đảo T. Khi biết Q và SA, chọn màu ở cụm đầu không đổi phân phối màu ở cụm thứ hai.}}
+\end{frame}
+
+% Bản luyện nói, trang 34
+\begin{frame}{Chăn Markov của Victoria gồm những bang nào?}
+\exhibit{\aus{2}}
+{\begin{block}{Markov blanket}
+Các biến cùng xuất hiện với V trong ít nhất một nhân tử là SA và NSW.
+\end{block}
+\focus{$P(V\mid\text{các bang khác})$\\$=P(V\mid SA,NSW)$}
+Đó cũng là thông tin Gibbs cần để cập nhật V.}
+\end{frame}
+
+% Bản luyện nói, trang 35
+\begin{frame}{Chi phí suy luận trên đồ thị sao}
+\exhibit{\stargraph{fixed}}
+{\begin{block}{$n$ lá, mỗi biến có $d$ giá trị}
+Vét cạn cả tâm lẫn lá cần xét $d^{\,n+1}$ cấu hình.
+\medskip\par Với mỗi giá trị của tâm, tính $d$ khả năng cho từng lá.
+\bigmath{d\times n\times d=O(nd^2)}
+\captionline{Áp dụng cho hình sao với nhân tử cặp.}
+\end{block}
+}
+\end{frame}

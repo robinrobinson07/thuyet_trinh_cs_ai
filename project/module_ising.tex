@@ -1,0 +1,143 @@
+\newcommand{\modstep}[2]{\ifprojection\uncover<#1->{#2}\else#2\fi}
+\newcommand{\isinggrid}[4]{\begin{tikzpicture}[scale=.85,baseline=(current bounding box.center),
+spin/.style={circle,draw=hcmusblue,fill=hcmusblue!8,thick,minimum size=8mm,font=\bfseries\footnotesize}]
+\node[spin](a)at(0,1){$#1$};\node[spin](b)at(1.4,1){$#2$};
+\node[spin](c)at(0,0){$#3$};\node[spin](d)at(1.4,0){$#4$};
+\foreach \u/\v in {a/b,a/c,b/d,c/d}{\draw[thick,slateink](\u)--(\v);}
+\end{tikzpicture}}
+\newcommand{\stencil}{\begin{tikzpicture}[x=.83cm,y=.83cm]
+\foreach \x in {-1,0,1}{\foreach \y in {-1,0,1}{\draw[slateink!25,fill=codebg](\x-.5,\y-.5) rectangle ++(1,1);}}
+\foreach \x/\y/\v in {0/1/0,-1/0/1,1/0/1,0/-1/1}{\ifnum\v=1\relax\fill[hcmusblue!80!black](\x-.48,\y-.48)rectangle ++(.96,.96);\node[white,font=\bfseries]at(\x,\y){1};\else\node at(\x,\y){0};\fi}
+\draw[codered,line width=1.4pt,fill=codered!8](-.48,-.48)rectangle(.48,.48);\node[codered,font=\large\bfseries]at(0,0){?};
+\end{tikzpicture}}
+\section{Mô hình Ising và khử nhiễu ảnh}
+\begin{frame}{Mô hình Ising: các spin kề nhau}
+\begin{columns}[c]
+\column{.42\textwidth}\centering
+\includegraphics[height=2.65cm]{assets/horseshoe_magnet.jpg}\par\smallskip
+\isinggrid{+1}{+1}{-1}{+1}\par\smallskip
+{\scriptsize Lưới spin minh họa tương tác cục bộ.}
+\column{.55\textwidth}
+\begin{block}{Biến và nhân tử cặp}
+$X_i\in\{-1,+1\}$ là spin tại nút $i$. Với cạnh kề $(i,j)$,
+\[
+ f_{ij}(x_i,x_j)=\exp(\beta x_i x_j),\quad \beta\ge0.
+\]
+$\beta$ điều khiển mức ưu tiên các spin cùng dấu.
+\end{block}
+\begin{exampleblock}{Tra điểm một cạnh}
+Cùng dấu: $x_ix_j=+1$, điểm $e^\beta$.\\
+Trái dấu: $x_ix_j=-1$, điểm $e^{-\beta}$.
+\end{exampleblock}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Chạy tay Ising trên lưới $2\times2$}
+\begin{block}{Quy tắc chung}
+Lưới có 4 cạnh, $\beta=0{,}5$. Trọng số của cả cấu hình là
+$w(x)=\prod_{(i,j)}e^{0{,}5x_ix_j}$.
+\end{block}
+\begin{columns}[T,onlytextwidth]
+\column{.32\textwidth}\centering
+\textbf{Đồng thuận}\par\medskip\isinggrid{+}{+}{+}{+}\par\medskip
+4 cạnh cùng dấu\par $w=(e^{0{,}5})^4=e^2$\par $\approx\mathbf{7{,}39}$.
+\column{.32\textwidth}\centering
+\modstep{2}{\textbf{Lệch một ô}\par\medskip\isinggrid{-}{+}{+}{+}\par\medskip
+2 cạnh cùng, 2 cạnh khác\par $w=e^{0{,}5+0{,}5-0{,}5-0{,}5}$\par $=\mathbf{1{,}00}$.}
+\column{.32\textwidth}\centering
+\modstep{3}{\textbf{Xen kẽ}\par\medskip\isinggrid{+}{-}{-}{+}\par\medskip
+4 cạnh trái dấu\par $w=(e^{-0{,}5})^4=e^{-2}$\par $\approx\mathbf{0{,}135}$.}
+\end{columns}
+\modstep{3}{\begin{formulabox}[codegreen]\centering
+Tỉ số chính xác $\displaystyle\frac{e^2}{e^{-2}}=e^4\approx54{,}6$. Tỉ số $7{,}39/0{,}135$ chỉ là xấp xỉ từ hai số đã làm tròn.
+\end{formulabox}}
+\end{frame}
+
+\begin{frame}{Tăng $\beta$: các miền spin thay đổi thế nào?}
+\centering
+\includegraphics[width=.98\textwidth]{assets/ising_phase_transition.png}
+\begin{formulabox}
+Từ một cạnh: $\dfrac{f_{\mathrm{cùng}}}{f_{\mathrm{khác}}}=e^{2\beta}$.
+Ở $\beta=0{,}5$ tỉ số là $e^1$ cho mỗi cạnh. Trên lưới trước, 4 cạnh cùng đổi nên tỉ số cấu hình là $e^4$.
+\end{formulabox}
+{\scriptsize Các ảnh là cấu hình mô phỏng, mỗi màu biểu diễn một giá trị spin.}
+\end{frame}
+
+\begin{frame}{Độ từ hóa tự phát và ngưỡng tới hạn}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.72\textwidth,height=4.3cm,xmin=0,xmax=1,ymin=0,ymax=1.08,
+xlabel={Cường độ liên kết $\beta$},ylabel={$|M|$},grid=major,grid style={gray!20},tick label style={font=\scriptsize}]
+\addplot[hcmusblue,very thick,domain=0:.440686,samples=2]{0};
+\addplot[hcmusblue,very thick,domain=.440688:1,samples=250]{(1-(sinh(2*x))^(-4))^(1/8)};
+\addplot[warnamber,dashed,thick] coordinates {(.440687,0) (.440687,1.02)};
+\node[anchor=west,font=\scriptsize] at(axis cs:.45,.3){$\beta_c\approx0{,}441$};
+\end{axis}\end{tikzpicture}
+\begin{formulabox}
+$|M|$ là độ từ hóa tự phát. Đường cong áp dụng cho lưới vuông vô hạn, tương tác láng giềng gần nhất, không có từ trường ngoài.
+\end{formulabox}
+\end{frame}
+
+\begin{frame}{Khử nhiễu ảnh: dữ liệu và quan hệ láng giềng}
+\begin{columns}[c]
+\column{.45\textwidth}\centering
+\includegraphics[width=.48\linewidth]{assets/boat_noisy.png}\hfill
+\includegraphics[width=.48\linewidth]{assets/boat_reference.png}\par
+{\scriptsize Ảnh nhiễu \hfill Ảnh tham chiếu\hspace{3mm}}\par\smallskip
+{\scriptsize Hình thuyền từ bài giảng Stanford CS221, slide Image Denoising.}
+\column{.52\textwidth}
+\begin{block}{Mô hình nhị phân}
+$X_i\in\{0,1\}$ là màu thật tại pixel $i$. $y_i$ là giá trị quan sát, khi có số đo.
+\[
+\begin{aligned}
+o_i(x_i)=\begin{cases}3&x_i=y_i\\0{,}3&x_i\ne y_i\\1&\text{thiếu quan sát}\end{cases}\\[1pt]
+t_{ij}(x_i,x_j)=\begin{cases}c&x_i=x_j\\1&x_i\ne x_j\end{cases}
+\end{aligned}
+\]
+\end{block}
+\end{columns}
+\begin{formulabox}
+Ảnh thuyền minh họa bài toán. Các phép tính ở trang sau dùng mô hình nhị phân giả định và nhân tử mềm được nêu trên trang này.
+\end{formulabox}
+\end{frame}
+
+\begin{frame}{Chạy tay: ô giữa thiếu quan sát}
+\begin{columns}[c]
+\column{.39\textwidth}\centering\stencil\par\medskip
+{\small Láng giềng theo thứ tự trên, trái, phải, dưới: $(0,1,1,1)$.}
+\column{.58\textwidth}
+\begin{block}{Giả định}
+Ô giữa không có số đo nên $o_i(0)=o_i(1)=1$. Cặp cùng màu có điểm $c=2{,}5$; khác màu được 1.
+\end{block}
+\[
+w_i(0)=1\times 2{,}5^1\times1^3=2{,}5
+\]
+\modstep{2}{
+\[
+w_i(1)=1\times1^1\times2{,}5^3=15{,}625
+\]
+$Z_{\mathrm{local}}=2{,}5+15{,}625=18{,}125$.\par
+$P(X_i=0\mid x_{-i})\approx13{,}8\%$, \quad
+$P(X_i=1\mid x_{-i})\approx86{,}2\%$.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Quan sát nhiễu và láng giềng kéo theo hai hướng}
+\begin{columns}[c]
+\column{.34\textwidth}\centering\stencil\par\smallskip
+{\small Cảm biến báo $y_i=0$.\\Láng giềng $(0,1,1,1)$.}
+\column{.63\textwidth}
+\begin{block}{Điểm cục bộ theo $c$}
+$w_i(0)=\underbrace{3}_{\text{khớp}}\cdot c^1$,
+\quad $w_i(1)=\underbrace{0{,}3}_{\text{lệch}}\cdot c^3$.
+\end{block}
+\begin{tabular}{lrrl}\toprule
+$c$ & $w_i(0)$ & $w_i(1)$ & Xác suất sau chuẩn hóa\\\midrule
+$2{,}5$ & $7{,}5$ & $4{,}6875$ & $P(0)\approx61{,}5\%$\\
+\modstep{2}{$8$} & \modstep{2}{$24$} & \modstep{2}{$153{,}6$} & \modstep{2}{$P(1)\approx86{,}5\%$}\\\bottomrule
+\end{tabular}
+\end{columns}
+\modstep{2}{\begin{formulabox}[warnamber]
+Khi $c$ quá lớn ($c=8$), sức kéo từ láng giềng có thể áp đảo dữ liệu quan sát và làm mất chi tiết nhỏ.
+\end{formulabox}}
+\end{frame}

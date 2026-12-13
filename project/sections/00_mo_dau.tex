@@ -1,0 +1,43 @@
+
+
+% =========================================================================
+% SLIDE 1: TITLE
+% =========================================================================
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =========================================================================
+% SLIDE 2: VISUAL ROADMAP
+% =========================================================================
+\begin{frame}{Lộ trình trình bày (6 Chặng)}
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=5mm and 6mm,
+    stepbox/.style={draw=hcmusblue, fill=codebg, rounded corners=4pt, text width=4.1cm, minimum height=1.85cm, align=center, font=\footnotesize, inner sep=5pt},
+    num/.style={circle, fill=hcmusblue, text=white, font=\bfseries\footnotesize, minimum size=5.8mm},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, draw=hcmusblue}
+  ]
+    \node[stepbox] (s1) {\textbf{1. Nền tảng \& Động lực}\\Ví dụ Thái--Phát--Phi--Hưng\\Từ Đồ thị ràng buộc (CSP)\\Factor Graph \& Object Tracking};
+    \node[stepbox, right=7mm of s1] (s2) {\textbf{2. Mạng Markov \& Biên}\\Chuẩn hóa $Z$ \& $\mathbb{P}(X=x)$\\Xác suất biên $\mathbb{P}(X_i=v)$\\Nghịch lý MAP vs Marginal};
+    \node[stepbox, right=7mm of s2] (s3) {\textbf{3. Ứng dụng Kinh điển}\\Mô hình Ising \& Chuyển pha\\Khử nhiễu ảnh \& Lý thuyết\\Khuôn mẫu thiết kế (Graph)};
+
+    \node[stepbox, below=10mm of s1] (s4) {\textbf{4. Lấy mẫu Gibbs (MCMC)}\\Triệt tiêu $Z$ cục bộ\\Chạy tay từng bước\\So sánh trực quan ICM vs Gibbs};
+    \node[stepbox, right=7mm of s4] (s5) {\textbf{5. Độc lập có điều kiện}\\Độc lập đồ thị $A \indep B$\\Phép điều kiện hóa (Conditioning)\\Markov Blanket \& Tách đồ thị};
+    \node[stepbox, right=7mm of s5] (s6) {\textbf{6. Giá trị con người}\\Mục tiêu và hệ quả thiết kế\\Các giá trị và xung đột\\Chatbot và bản ghi buổi học};
+
+    \foreach \n/\nd in {1/s1, 2/s2, 3/s3, 4/s4, 5/s5, 6/s6} {
+      \node[num] at (\nd.north west) {\n};
+    }
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3.south) -- ++(0,-4mm) -| (s4.north);
+    \draw[arr] (s4) -- (s5);
+    \draw[arr] (s5) -- (s6);
+  \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% =========================================================================
+% SECTION 1: ĐỘNG LỰC & ĐỒ THỊ NHÂN TỬ
+% =========================================================================

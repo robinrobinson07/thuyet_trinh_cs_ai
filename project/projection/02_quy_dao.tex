@@ -1,0 +1,89 @@
+\section{Theo dõi vật thể}
+
+
+\newcommand{\weightbars}[1]{\begin{tikzpicture}[x=.51cm,y=.55cm]
+\foreach \r/\name/\w in {5/011/4,4/012/4,3/111/4,2/112/4,1/121/2,0/122/8}{
+\node[left,font=\small]at(0,\r){\texttt{\name}};
+\ifnum#1=0 \def\barcol{blue}\ifnum\w=8 \def\barcol{orange}\fi
+\else\def\barcol{teal}\ifnum\r<2 \def\barcol{orange}\fi\fi
+\fill[\barcol](0,\r-.22)rectangle(\w,\r+.22);\node[right,font=\small]at(\w,\r){\w};}
+\node[anchor=west,labeltext] at(0,-1){Trọng số $\weight(x)$};\end{tikzpicture}}
+
+% Bản luyện nói, trang 9–10
+\begin{frame}<1-3>[t]{Theo dõi vật thể: từ số đo đến trọng số quỹ đạo}
+\small $i=1,2,3$ là thời điểm. $s_i$ là số đo; $X_i$ là vị trí thật chưa biết, $x_i\in\{0,1,2\}$ là vị trí đang thử.
+\begin{columns}[onlytextwidth,T]
+\column{.46\textwidth}\centering
+\begin{tikzpicture}[x=2.12cm,y=.69cm]
+\path[use as bounding box](-.52,-2.48)rectangle(2.25,2.65);
+\foreach \h in {0,1,2}{\draw[hair](-.13,\h)--(2.10,\h);\node[left,font=\small]at(-.15,\h){\h};}
+\node[anchor=west,labeltext] at(-.22,2.45){Vị trí};
+\foreach \x/\i in {0/1,1/2,2/3}{\draw[hair,dotted](\x,-.06)--(\x,2.12);\node[below,font=\small]at(\x,-.04){$i=\i$};}
+\only<2->{\draw[orange,very thick,dashed](0,0)--(1,2)--(2,2);}
+\only<3->{\draw[blue,very thick](0,1)--(1,2)--(2,2);\filldraw[fill=white,draw=blue,thick](0,1)circle(2.8pt);}
+\foreach \x/\y in {0/0,1/2,2/2}{\fill[teal](\x,\y)circle(3.2pt);}
+\foreach \x/\i/\s in {0/1/0,1/2/2,2/3/2}{
+\node[var,minimum size=6.6mm,inner sep=0pt](X\i)at(\x,-.94){$X_\i$};
+\node[fac,minimum size=5mm](O\i)at(\x,-1.86){$o_\i$};
+\draw[wire](X\i)--(O\i);\node[below=0pt of O\i,font=\scriptsize]{$s_\i=\s$};}
+\foreach \x/\i/\j in {.5/1/2,1.5/2/3}{\node[movefac,minimum size=5mm](T\i)at(\x,-.94){$t_\i$};\draw[wire](X\i)--(T\i)--(X\j);}
+\end{tikzpicture}
+\column{.52\textwidth}
+\begin{block}{Điểm quan sát $o_i(x_i)=\obsfactor{x_i}{s_i}$}
+\centering\begin{tabular}{c|ccc}Vị trí thử $x_i$ & 0 & 1 & 2\\\hline
+$o_1(x_1)$ khi $s_1=0$ & 2 & 1 & 0\\
+$o_2(x_2),o_3(x_3)$ khi đo 2 & 0 & 1 & 2\end{tabular}
+\end{block}
+\begin{block}{Điểm chuyển tiếp $t_i(x_i,x_{i+1})=\transitionfactor{x_i}{x_{i+1}}$}
+\centering\begin{tabular}{l|ccc}Độ dài bước đi & 0 & 1 & 2\\\hline
+Điểm $t_i$ & 2 & 1 & 0\end{tabular}
+\end{block}
+\only<1>{\textcolor{teal}{\bfseries Ba chấm xanh là ba số đo.} Nếu đi đúng cả ba chấm, bước đầu nhận mấy điểm?}
+\only<2->{\textcolor{orange}{\bfseries Đường nét đứt $(0,2,2)$:}\quad $2\cdot\textcolor{orange}{0}\cdot2\cdot2\cdot2=0$.}
+\only<3->{\par\textcolor{blue}{\bfseries Đường nét liền $(1,2,2)$:}\quad $1\cdot1\cdot2\cdot2\cdot2=8$.}
+\end{columns}
+\centering\small $w(x)=o_1(x_1)\,t_1(x_1,x_2)\,o_2(x_2)\,t_2(x_2,x_3)\,o_3(x_3)$
+\end{frame}
+
+% Bản luyện nói, trang 11–14
+\begin{frame}<1-2>[t]{Một quỹ đạo có xác suất bao nhiêu? Vị trí giữa thì sao?}
+\smallskip
+\begin{columns}[onlytextwidth,T]
+\column{.47\textwidth}
+\textbf{Sáu quỹ đạo có trọng số dương}\par\smallskip
+\centering\begin{tabular}{ccc|r|c}
+$x_1$ & $\boldsymbol{x_2}$ & $x_3$ & $w(x)$ & $P(X=x)$\\\hline
+0 & \textcolor{teal}{1} & 1 & 4 & $4/26$\\
+0 & \textcolor{teal}{1} & 2 & 4 & $4/26$\\
+1 & \textcolor{teal}{1} & 1 & 4 & $4/26$\\
+1 & \textcolor{teal}{1} & 2 & 4 & $4/26$\\\hline
+1 & \textcolor{orange}{2} & 1 & 2 & $2/26$\\
+1 & \textcolor{orange}{2} & 2 & \textbf{8} & $\mathbf{8/26}$\\\hline
+\multicolumn{3}{r|}{Tổng} & 26 & 1\end{tabular}
+\column{.50\textwidth}
+\begin{block}{Phân phối đồng thời}
+$X=(X_1,X_2,X_3)$; $x=(x_1,x_2,x_3)$ là một quỹ đạo. Hằng số chuẩn hóa $Z=\sum_{x'}w(x')=26$ cộng trên cả 27 quỹ đạo.
+\[
+P(X=x)=\frac{w(x)}{Z}.
+\]
+\end{block}
+\alt<1>{\textbf{MAP: quỹ đạo có xác suất lớn nhất}\\
+$\displaystyle x^\star=\arg\max_x P(X=x)=(1,2,2)$.\\
+Xác suất của cả đường là $8/26\approx30{,}8\%$.}
+{\textbf{Biên: cộng các hàng có cùng $x_2$}\\
+$\displaystyle P(X_2=v)=\sum_{x:\,x_2=v}P(X=x)$.\\
+\textcolor{teal}{$P(X_2=1)=16/26$},\quad
+\textcolor{orange}{$P(X_2=2)=10/26$}.}
+\end{columns}
+\alt<1>{\focus{Đường tốt nhất đi qua vị trí 2. Hãy nhìn cột $x_2$: có bao nhiêu đường đi qua vị trí 1?}}
+{\focus{Bốn đường, mỗi đường $4/26$, khiến vị trí 1 có biên lớn nhất. $P(X_2=0)=0$ vì $o_2(0)=0$.}}
+\end{frame}
+
+% Bản luyện nói, trang 15
+\begin{frame}{CSP và mạng Markov trả lời câu hỏi nào?}
+\begin{tabular}{@{}lp{4.4cm}p{5.8cm}@{}}\toprule & \textbf{CSP} & \textbf{Mạng Markov}\\\midrule
+Câu hỏi & Có cách gán thỏa mọi ràng buộc? & Cấu hình hoặc sự kiện này có xác suất bao nhiêu?\\
+Đại lượng & Ràng buộc cứng 0 hoặc 1 & Tích nhân tử không âm, chia cho $Z$\\
+Ví dụ & Hai vùng kề nhau có khác màu? & Vật thể ở vị trí 1 với xác suất $16/26$.\\\bottomrule\end{tabular}
+\captionline{Với CSP có trọng số, ta còn có thể tìm phép gán có tích nhân tử lớn nhất.}
+\end{frame}

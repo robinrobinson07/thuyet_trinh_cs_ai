@@ -1,0 +1,20 @@
+\newif\ifprojection
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\strike}[1]{\tikz[baseline=(X.base)]{\node[inner sep=1pt](X){$#1$};\draw[codered,line width=1.1pt](X.south west)--(X.north east);}}
+\newcommand{\trackingmeasurements}{(0,2,2)}
+\newcommand{\trackingZ}{26}
+\newcommand{\trackingMAP}{(1,2,2)}
+\newcommand{\trackingMAPweight}{8}
+\newcommand{\trackingMOne}{16}
+\newcommand{\trackingMTwo}{10}
+\title[Markov Networks]{CƠ SỞ TRÍ TUỆ NHÂN TẠO}
+\subtitle{MẠNG MARKOV (MARKOV NETWORKS)\\[0.08cm] \small Đồ thị nhân tử, lấy mẫu Gibbs và giá trị con người trong thiết kế AI}
+\author[Thái \& Phát (HCMUS)]{Nguyễn Quốc Thái \qquad Vương Thành Phát}
+\institute[]{Lớp 25TNT1 \\ Khoa Công nghệ Thông tin \\ Trường Đại học Khoa học Tự nhiên -- ĐHQG TP.HCM}
+\date[25TNT1]{}
+% Shared model parameters for both presentations
+\newcommand{\obsfactor}[2]{2-\lvert #1-#2\rvert}
+\newcommand{\transitionfactor}[2]{2-\lvert #1-#2\rvert}
+\newcommand{\denoiseMatch}{3}
+\newcommand{\denoiseMismatch}{0{,}3}
+\newcommand{\denoiseCoupling}{2{,}5}
